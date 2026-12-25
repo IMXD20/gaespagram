@@ -137,7 +137,7 @@ if err != nil { return err }
 
 `SendPhotoFile` and `SendPhotoFileContext` provide the corresponding photo helpers. `SendDocument`, `SendPhoto`, `SendVideo`, `SendAudio`, and `SendVoice` accept an `io.Reader` and declared size. `UploadFile` and `DownloadFile` are lower-level streaming operations; `DownloadFile` takes a TL file location obtained from the document or photo metadata. The library does not transcode media.
 
-Set `Options.TransferWorkers` when opening the client. It defaults to **4**, accepts **1–32**, and controls concurrent file-part requests for uploads and downloads. Uploads read sequentially and use a bounded set of reusable buffers; file-part flood waits are retried until they succeed or the context ends. Use a deadline appropriate for the transfer. More workers can increase throughput and working memory, and Telegram may rate-limit requests.
+Set `Options.TransferWorkers` when opening the client. It defaults to **4**, accepts **1–32**, and controls concurrent file-part requests for uploads and downloads. Uploads read sequentially and use a bounded set of reusable buffers. Downloads also reuse per-worker part buffers and receive storage for direct file responses. File-part flood waits are retried until they succeed or the context ends. Use a deadline appropriate for the transfer. More workers can increase throughput and working memory, and Telegram may rate-limit requests.
 
 ## Updates and handlers
 
@@ -208,12 +208,12 @@ The following are live Telegram transfers measured on **25 December 2026** with 
 
 | Workers | Upload time | Upload speed | Upload peak RSS | Upload allocation | Download time | Download speed | Download peak RSS | Download allocation |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 4 | 30.25 s | 16.53 MiB/s | 19.38 MiB | 10.12 MiB | 26.06 s | 19.19 MiB/s | 20.59 MiB | 512.18 MiB |
-| 8 | 25.93 s | 19.29 MiB/s | 24.73 MiB | 14.01 MiB | 26.90 s | 18.59 MiB/s | 26.00 MiB | 512.26 MiB |
+| 4 | 29.25 s | 17.10 MiB/s | 19.36 MiB | 9.57 MiB | 28.11 s | 17.79 MiB/s | 20.62 MiB | 6.98 MiB |
+| 8 | 26.02 s | 19.22 MiB/s | 24.07 MiB | 13.51 MiB | 27.98 s | 17.87 MiB/s | 25.18 MiB | 9.08 MiB |
 
 The sampled RSS is the **whole process's resident memory**, including the Go runtime, not just library buffers. The download follows the upload in the same process, so its starting RSS can include retained memory. Peaks are the highest 250 ms samples, not exact instantaneous maxima. Cumulative allocation counts all Go allocations throughout a phase, including memory later freed; it is **not** peak RAM. These runs do not establish a guaranteed memory ceiling or prove that 8 workers is always faster.
 
-The earlier 4-worker upload allocated about 2,040 MiB cumulatively before the latest buffer reuse changes; the current measurement is 10.12 MiB. The current download still allocates roughly one file's worth cumulatively while using bounded live memory. Raw samples: [4 workers](benchmarks/transfer-memory.log), [8 workers](benchmarks/transfer-memory-8.log). Regenerate the graph with `python benchmarks/plot.py` after installing the optional Pillow package.
+An earlier 4-worker run allocated 512.18 MiB cumulatively during download; the current run allocated 6.98 MiB, a 98.6% reduction. Peak RSS was 20.59 MiB previously and 20.62 MiB in the current run, so this measurement does not show a meaningful reduction in whole-process peak RAM. Raw samples: [4 workers](benchmarks/transfer-memory.log), [8 workers](benchmarks/transfer-memory-8.log). Regenerate the graph with `python benchmarks/plot.py` after installing the optional Pillow package.
 
 ### Local microbenchmarks
 
@@ -223,8 +223,10 @@ These single-run Go microbenchmarks were measured on the same Codespace, separat
 |---|---|---:|---:|
 | `BenchmarkRequestCodec` | Encode and decode one small `messages.getMessagesViews` request | 370.1 ns/op | 248 B/op, 8 allocs/op |
 | `BenchmarkSeal` | Construct and encrypt an MTProto packet with a 64-byte body | 2,307 ns/op | 704 B/op, 4 allocs/op |
+| `BenchmarkDownloadPacket/allocate` | Read, decode and copy a 512 KiB framed file response with a fresh packet buffer | 110,870 ns/op | 532,597 B/op, 4 allocs/op |
+| `BenchmarkDownloadPacket/reuse` | Same operation with a reusable packet buffer | 30,727 ns/op | 120 B/op, 3 allocs/op |
 
-`BenchmarkSeal` calls the standalone packet function; the active session's reusable send buffer is a separate path. Run these again with `go test ./schema ./mtproto -run '^$' -bench 'BenchmarkRequestCodec|BenchmarkSeal' -benchmem`.
+`BenchmarkDownloadPacket` uses an in-memory framed response and does not include encryption, networking or the complete download. `BenchmarkSeal` calls the standalone packet function; the active session's reusable send buffer is a separate path. Run these again with `go test ./schema ./mtproto -run '^$' -bench 'BenchmarkRequestCodec|BenchmarkSeal|BenchmarkDownloadPacket' -benchmem`.
 
 ### Reproduce the transfer test
 

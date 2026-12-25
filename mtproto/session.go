@@ -354,8 +354,9 @@ func (s *Session) readLoop() {
 	if s.updates != nil {
 		defer close(s.updates)
 	}
+	var receiveBuffer []byte
 	for {
-		packet, err := s.conn.ReadPacket()
+		packet, err := s.conn.readPacketInto(receiveBuffer)
 		if err != nil {
 			s.shutdown(err)
 			return
@@ -364,6 +365,28 @@ func (s *Session) readLoop() {
 		if err != nil {
 			s.shutdown(err)
 			return
+		}
+		// Only a marked direct file response is copied into caller-owned storage.
+		// All other decoded values may retain slices of the packet.
+		reusable := false
+		if len(msg.body) >= 12 && binary.LittleEndian.Uint32(msg.body) == 0xf35c6d01 {
+			requestID := int64(binary.LittleEndian.Uint64(msg.body[4:12]))
+			s.mu.Lock()
+			call := s.pending[requestID]
+			if call != nil {
+				_, reusable = downloadBuffer(call.request)
+			}
+			s.mu.Unlock()
+		}
+		if reusable {
+			receiveBuffer = packet[:0]
+		} else if cap(packet) >= 512<<10 && len(msg.body) <= 64<<10 {
+			// Keep a large transfer buffer across small unrelated messages.
+			// Decoded values may retain the body, so detach it first.
+			msg.body = append([]byte(nil), msg.body...)
+			receiveBuffer = packet[:0]
+		} else {
+			receiveBuffer = nil
 		}
 		if err = s.process(msg, 0, 0); err != nil {
 			s.shutdown(err)
@@ -405,6 +428,18 @@ func (s *Session) acceptID(id int64) bool {
 	}
 	return true
 }
+
+// downloadBuffer unwraps the optional no-updates envelope used on media DCs.
+func downloadBuffer(request schema.Request) ([]byte, bool) {
+	if wrapper, ok := request.(*schema.FInvokeWithoutUpdates); ok {
+		request = wrapper.Query
+	}
+	if target, ok := request.(interface{ DownloadBuffer() []byte }); ok {
+		return target.DownloadBuffer(), true
+	}
+	return nil, false
+}
+
 func (s *Session) process(msg encryptedMessage, outerID int64, depth int) (resultErr error) {
 	if depth > 1 || msg.seq < 0 || msg.msgID&1 != 1 || (outerID != 0 && msg.msgID >= outerID) {
 		return errors.New("mtproto: invalid message ID or sequence")
@@ -530,6 +565,12 @@ func (s *Session) process(msg encryptedMessage, outerID int64, depth int) (resul
 		var rpcErr *schema.RPCError
 		if err != nil && !errors.As(err, &rpcErr) {
 			return err
+		}
+		if target, ok := downloadBuffer(call.request); ok && err == nil {
+			if part, ok := value.(*schema.CUploadFile); ok && part != nil && len(part.Bytes) <= len(target) {
+				n := copy(target, part.Bytes)
+				part.Bytes = target[:n]
+			}
 		}
 		s.deliver(requestID, value, err)
 		return nil

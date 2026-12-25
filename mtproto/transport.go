@@ -66,6 +66,10 @@ func (c *abridgedConn) WritePacket(packet []byte) error {
 	return writeAll(c.conn, packet)
 }
 func (c *abridgedConn) ReadPacket() ([]byte, error) {
+	return c.readPacketInto(nil)
+}
+
+func (c *abridgedConn) readPacketInto(buffer []byte) ([]byte, error) {
 	var h [4]byte
 	if _, err := io.ReadFull(c.conn, h[:1]); err != nil {
 		return nil, err
@@ -83,7 +87,10 @@ func (c *abridgedConn) ReadPacket() ([]byte, error) {
 	if n == 0 || n > maxPacketSize/4 {
 		return nil, errors.New("mtproto: invalid packet length")
 	}
-	packet := make([]byte, n*4)
+	if cap(buffer) < n*4 {
+		buffer = make([]byte, n*4)
+	}
+	packet := buffer[:n*4]
 	if _, err := io.ReadFull(c.conn, packet); err != nil {
 		return nil, err
 	}

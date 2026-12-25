@@ -16,6 +16,9 @@ func TestTransferFloodWaitRetriesAndCancellation(t *testing.T) {
 	f := newFake(2, false)
 	var attempts atomic.Int32
 	f.invoke = func(r schema.Request) (any, error) {
+		if wrapped, ok := r.(*downloadRequest); ok {
+			r = wrapped.Request
+		}
 		if _, ok := r.(*schema.FUploadGetFile); ok {
 			if attempts.Add(1) == 1 {
 				return nil, &schema.RPCError{Code: 420, Message: "FLOOD_WAIT_1"}

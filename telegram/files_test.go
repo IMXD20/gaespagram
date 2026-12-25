@@ -71,6 +71,9 @@ func TestUploadFileParts(t *testing.T) {
 func TestUploadShortSourceAndDownload(t *testing.T) {
 	f := newFake(2, false)
 	f.invoke = func(r schema.Request) (any, error) {
+		if wrapped, ok := r.(*downloadRequest); ok {
+			r = wrapped.Request
+		}
 		if q, ok := r.(*schema.FUploadGetFile); ok {
 			if q.Offset == 0 {
 				return &schema.CUploadFile{Bytes: bytes.Repeat([]byte{1}, filePartSize)}, nil

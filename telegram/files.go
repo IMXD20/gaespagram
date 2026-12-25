@@ -179,6 +179,14 @@ func (c *Client) invokeTransfer(ctx context.Context, request schema.Request, gat
 	}
 }
 
+// downloadRequest supplies private storage for an individual response.
+type downloadRequest struct {
+	schema.Request
+	buffer []byte
+}
+
+func (r *downloadRequest) DownloadBuffer() []byte { return r.buffer }
+
 // DownloadFile writes a Telegram file to destination, returning bytes written.
 // It streams in bounded chunks and follows ordinary FILE_MIGRATE redirects.
 func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, location schema.TInputFileLocation) (int64, error) {
@@ -188,6 +196,10 @@ func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, locati
 	workers := c.options.TransferWorkers
 	if workers < 1 {
 		workers = 1
+	}
+	buffers := make([][]byte, workers)
+	for i := range buffers {
+		buffers[i] = make([]byte, filePartSize)
 	}
 	var offset int64
 	var flood transferFloodWait
@@ -201,7 +213,7 @@ func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, locati
 			wg.Add(1)
 			go func(index int, requestOffset int64) {
 				defer wg.Done()
-				value, err := c.invokeTransfer(ctx, &schema.FUploadGetFile{Location: location, Offset: requestOffset, Limit: filePartSize}, &flood)
+				value, err := c.invokeTransfer(ctx, &downloadRequest{Request: &schema.FUploadGetFile{Location: location, Offset: requestOffset, Limit: filePartSize}, buffer: buffers[index]}, &flood)
 				if err != nil {
 					errs[index] = err
 					return
