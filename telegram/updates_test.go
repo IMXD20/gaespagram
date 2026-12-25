@@ -67,7 +67,7 @@ func TestDifferenceRetriesTransportFailureFromCheckpoint(t *testing.T) {
 			if channel {
 				initial.Channels = map[int64]ChannelState{55: {Pts: 20, HasPts: true, AccessHash: 42, HasAccessHash: true, Pending: true}}
 			}
-			stream, err := c.StartUpdateSync(context.Background(), &initial)
+			stream, err := c.startUpdateSync(context.Background(), &initial)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -136,7 +136,7 @@ func TestNonAdvancingCommonDifferenceIsNotEmitted(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 10, Qts: 3, Date: 1, Seq: 2}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ func TestInvalidChannelDifferenceIsNotEmitted(t *testing.T) {
 			c.authorized = true
 			c.mu.Unlock()
 			initial := UpdateState{Pts: 10, Date: 1, Channels: map[int64]ChannelState{55: {Pts: 20, HasPts: true, AccessHash: 42, HasAccessHash: true, Pending: true}}}
-			stream, err := c.StartUpdateSync(context.Background(), &initial)
+			stream, err := c.startUpdateSync(context.Background(), &initial)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -224,7 +224,7 @@ func TestUpdateSyncCommonGapAndDuplicates(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,7 +273,7 @@ func TestUpdateSyncChannelGapAndMarker(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 10, Qts: 4, Date: 100, Seq: 1, Channels: map[int64]ChannelState{55: {Pts: 5, HasPts: true, AccessHash: 99, HasAccessHash: true}}}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +316,7 @@ func TestUpdateSyncMissingChannelState(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -343,7 +343,7 @@ func TestUpdateSyncSequenceGap(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -385,7 +385,7 @@ func TestDifferencePaginationAndTooLong(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 1, Date: 10, Seq: 1}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -459,7 +459,7 @@ func TestUpdateSyncUserSuppliedChannelCheckpoint(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -495,7 +495,7 @@ func TestDuplicateSequenceKeepsNewPtsUpdates(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -573,7 +573,7 @@ func TestSyncRecoversAfterReconnect(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 5, Date: 10, Seq: 1}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -598,7 +598,7 @@ func TestUnsequencedEnvelopeUpdatesDate(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -628,7 +628,7 @@ func TestChannelMarkerProvidesInitialPts(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -662,7 +662,7 @@ func TestUpdateSyncQtsAndMixedCounters(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -694,7 +694,7 @@ func TestCommonDifferenceAdvancesChannelCounters(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 10, Date: 10, Seq: 1, Channels: map[int64]ChannelState{77: {Pts: 5, HasPts: true, AccessHash: 99, HasAccessHash: true}}}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -740,7 +740,7 @@ func TestPendingChannelRecoveryResumesFromCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stream, err := c.StartUpdateSync(context.Background(), &loaded)
+	stream, err := c.startUpdateSync(context.Background(), &loaded)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -770,12 +770,12 @@ func TestLogoutStopsUpdateStream(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	nextEvent(t, stream)
-	if _, err = c.LogOut(context.Background()); err != nil {
+	if _, err = c.logOut(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -804,7 +804,7 @@ func TestDifferenceMarksChannelRecoveryPending(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 5, Date: 10, Seq: 1, Channels: map[int64]ChannelState{77: {Pts: 5, HasPts: true, AccessHash: 99, HasAccessHash: true}}}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -840,7 +840,7 @@ func TestDifferenceChannelMarkerInitializesPts(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 1, Date: 1}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -874,7 +874,7 @@ func TestRPCUpdatesEnterSynchronizedStream(t *testing.T) {
 	c.mu.Lock()
 	c.authorized = true
 	c.mu.Unlock()
-	stream, err := c.StartUpdateSync(context.Background(), nil)
+	stream, err := c.startUpdateSync(context.Background(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -903,7 +903,7 @@ func TestZeroQtsIsDeliveredAndDoesNotResetState(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	initial := UpdateState{Pts: 1, Qts: 4, Date: 10, Seq: 1}
-	stream, err := c.StartUpdateSync(context.Background(), &initial)
+	stream, err := c.startUpdateSync(context.Background(), &initial)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -936,7 +936,7 @@ func TestDifferenceWaitsForEventAcknowledgement(t *testing.T) {
 	c.authorized = true
 	c.mu.Unlock()
 	state := UpdateState{Pts: 1, Qts: 1, Date: 10, Seq: 1}
-	stream, err := c.StartUpdateSync(context.Background(), &state)
+	stream, err := c.startUpdateSync(context.Background(), &state)
 	if err != nil {
 		t.Fatal(err)
 	}

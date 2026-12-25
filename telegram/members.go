@@ -9,7 +9,7 @@ import (
 )
 
 // GetChatMembersContext returns one page of channel or supergroup members.
-func (c *Client) GetChatMembersContext(ctx context.Context, peer schema.TInputPeer, filter schema.TChannelParticipantsFilter, offset, limit int32) (schema.TChannelsChannelParticipants, error) {
+func (c *Client) getChatMembersContext(ctx context.Context, peer schema.TInputPeer, filter schema.TChannelParticipantsFilter, offset, limit int32) (schema.TChannelsChannelParticipants, error) {
 	channel, ok := inputChannel(peer)
 	if !ok || offset < 0 || limit <= 0 {
 		return nil, errors.New("telegram: invalid channel member query")
@@ -29,7 +29,7 @@ func (c *Client) GetChatMembersContext(ctx context.Context, peer schema.TInputPe
 }
 
 // GetChatMemberContext retrieves a participant of a channel or supergroup.
-func (c *Client) GetChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TChannelsChannelParticipant, error) {
+func (c *Client) getChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TChannelsChannelParticipant, error) {
 	channel, ok := inputChannel(peer)
 	if !ok || participant == nil {
 		return nil, errors.New("telegram: channel and participant are required")
@@ -47,7 +47,7 @@ func (c *Client) GetChatMemberContext(ctx context.Context, peer, participant sch
 
 // AddChatMembers invites users. Basic groups use one request per user; if a
 // later request fails, already completed results are returned with the error.
-func (c *Client) AddChatMembersContext(ctx context.Context, peer schema.TInputPeer, users []schema.TInputUser) ([]schema.TMessagesInvitedUsers, error) {
+func (c *Client) addChatMembersContext(ctx context.Context, peer schema.TInputPeer, users []schema.TInputUser) ([]schema.TMessagesInvitedUsers, error) {
 	if len(users) == 0 {
 		return nil, errors.New("telegram: users are required")
 	}
@@ -83,7 +83,7 @@ func (c *Client) AddChatMembersContext(ctx context.Context, peer schema.TInputPe
 
 // RestrictChatMember applies Telegram's banned rights to a channel member.
 // A zero-valued rights object removes existing restrictions.
-func (c *Client) RestrictChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, rights *schema.CChatBannedRights) (schema.TUpdates, error) {
+func (c *Client) restrictChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, rights *schema.CChatBannedRights) (schema.TUpdates, error) {
 	channel, ok := inputChannel(peer)
 	if !ok || participant == nil || rights == nil {
 		return nil, errors.New("telegram: channel, participant and rights are required")
@@ -93,14 +93,14 @@ func (c *Client) RestrictChatMemberContext(ctx context.Context, peer, participan
 
 // BanChatMember bans a channel participant until the given Unix time; zero
 // requests Telegram's permanent ban semantics.
-func (c *Client) BanChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, untilDate int32) (schema.TUpdates, error) {
+func (c *Client) banChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, untilDate int32) (schema.TUpdates, error) {
 	if untilDate < 0 {
 		return nil, errors.New("telegram: invalid ban expiry")
 	}
-	return c.RestrictChatMemberContext(ctx, peer, participant, &schema.CChatBannedRights{ViewMessages: true, UntilDate: untilDate})
+	return c.restrictChatMemberContext(ctx, peer, participant, &schema.CChatBannedRights{ViewMessages: true, UntilDate: untilDate})
 }
 
 // UnbanChatMemberContext removes channel restrictions from a participant.
-func (c *Client) UnbanChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TUpdates, error) {
-	return c.RestrictChatMemberContext(ctx, peer, participant, &schema.CChatBannedRights{})
+func (c *Client) unbanChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TUpdates, error) {
+	return c.restrictChatMemberContext(ctx, peer, participant, &schema.CChatBannedRights{})
 }

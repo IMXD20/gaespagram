@@ -67,10 +67,10 @@ func (c *Client) rememberUsers(epoch chan struct{}, users []schema.TUser) {
 // basic groups, and -1000000000000-channelID for channels and supergroups.
 // User/channel hashes must first be learned from ResolveUsername in this client
 // session. The bounded in-memory cache is cleared on logout.
-func (c *Client) ResolvePeerContext(ctx context.Context, ref any) (schema.TInputPeer, error) {
+func (c *Client) resolvePeerContext(ctx context.Context, ref any) (schema.TInputPeer, error) {
 	switch value := ref.(type) {
 	case string:
-		return c.ResolveUsernameContext(ctx, value)
+		return c.resolveUsernameContext(ctx, value)
 	case schema.TInputPeer:
 		if value == nil {
 			return nil, errors.New("telegram: peer is required")
@@ -158,7 +158,7 @@ func (c *Client) resolveNumericPeer(id int64) (schema.TInputPeer, error) {
 
 // ResolveUsernameContext resolves a public username to an input peer with the access
 // hash returned by Telegram. The special names "me" and "self" resolve locally.
-func (c *Client) ResolveUsernameContext(ctx context.Context, username string) (schema.TInputPeer, error) {
+func (c *Client) resolveUsernameContext(ctx context.Context, username string) (schema.TInputPeer, error) {
 	username = strings.TrimSpace(username)
 	username = strings.TrimPrefix(username, "@")
 	if strings.EqualFold(username, "me") || strings.EqualFold(username, "self") {

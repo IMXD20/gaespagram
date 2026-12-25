@@ -1,20 +1,254 @@
-import { useMemo, useState } from 'react';
-import methods from './apiMethods.json';
-type Method = { name: string; signature: string; description: string; contextVariant?: string; category: string; example: string };
-const entries = methods as Method[];
-const categories = [...new Set(entries.map((m) => m.category))];
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import rawMethods from './apiMethods.json';
+import { SearchModal } from './components/SearchModal';
+import { Sidebar } from './components/Sidebar';
+import { Topbar } from './components/Topbar';
+import { REPO_URL } from './data/guides';
+import { BenchmarksPage } from './pages/BenchmarksPage';
+import { ExamplesPage } from './pages/ExamplesPage';
+import { GettingStartedPage } from './pages/GettingStartedPage';
+import { OverviewPage } from './pages/OverviewPage';
+import { ReferencePage } from './pages/ReferencePage';
+import type { ApiMethod, PageId, ThemeMode } from './types';
+
+const methods = rawMethods as ApiMethod[];
+const methodNames = new Set(methods.map((m) => m.name));
+
+const categoryOrder = [...new Set(methods.map((m) => m.category))];
+const categoryStats = categoryOrder.map((category) => ({
+  category,
+  count: methods.filter((m) => m.category === category).length,
+}));
+
+function parseHash(hash: string): { page: PageId; method: string | null } {
+  const clean = hash.replace(/^#/, '');
+  if (!clean || clean === '/') return { page: 'overview', method: null };
+  if (clean === '/getting-started' || clean === 'getting-started') {
+    return { page: 'getting-started', method: null };
+  }
+  if (clean === '/reference' || clean === 'reference') {
+    return { page: 'reference', method: null };
+  }
+  if (clean === '/examples' || clean === 'examples') {
+    return { page: 'examples', method: null };
+  }
+  if (clean === '/benchmarks' || clean === 'benchmarks') {
+    return { page: 'benchmarks', method: null };
+  }
+  if (methodNames.has(clean)) {
+    return { page: 'reference', method: clean };
+  }
+  return { page: 'overview', method: null };
+}
+
+function getInitialTheme(): ThemeMode {
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') return attr;
+  }
+  return 'light';
+}
+
 export default function App() {
- const [query, setQuery] = useState(''); const [active, setActive] = useState('All methods');
- const filtered = useMemo(() => entries.filter((m) => (active === 'All methods' || m.category === active) && `${m.name} ${m.signature} ${m.description}`.toLowerCase().includes(query.toLowerCase())), [query, active]);
- const groups = useMemo(() => categories.map((category) => ({ category, items: filtered.filter((m) => m.category === category) })).filter((g) => g.items.length), [filtered]);
- return <div className="shell"><aside className="sidebar"><a className="brand" href="#top"><span className="brand-icon">g</span> gaespagram <small>docs</small></a><div className="side-label">REFERENCE</div><button className={active === 'All methods' ? 'nav active' : 'nav'} onClick={() => setActive('All methods')}>All methods <span>{entries.length}</span></button>{categories.map((c) => <button key={c} className={active === c ? 'nav active' : 'nav'} onClick={() => setActive(c)}>{c}<span>{entries.filter((m) => m.category === c).length}</span></button>)}<div className="sidebar-foot">Lightweight Telegram MTProto<br/>Client API reference</div></aside>
- <main id="top"><header className="topbar"><span>API Reference <b>/</b> Client</span><span className="version">Go · direct client methods</span></header><section className="hero"><div className="eyebrow">TELEGRAM MTProto FOR GO</div><h1>Client API reference</h1><p>Find a high-level method and copy a practical call example. Results use library-owned Go types; raw TL schema types remain available through context-aware low-level methods and Invoke.</p><label className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search methods, e.g. send message…"/><kbd>⌘ K</kbd></label><div className="stats"><strong>{filtered.length}</strong> methods <i/> <strong>{categories.length}</strong> feature groups <i/> <span>Direct calls on <code>*telegram.Client</code></span></div></section>
- <section className="quick"><div><div className="eyebrow">GET STARTED</div><h2>Call the client directly</h2><p>Ordinary methods use the client’s configured <code>RequestTimeout</code>. Methods ending in <code>Context</code> accept a context for request cancellation and deadlines. Long-running update sync takes a context.</p></div><pre><code>{`client, err := telegram.Open(ctx, telegram.Options{APIID: apiID, APIHash: apiHash})
-if err != nil { return err }
-defer client.Close()
-if _, err := client.SignInBot(token); err != nil { return err }
-if err := client.SendText(telegram.Username("@example"), "Hello!"); err != nil {
-    return err
-}`}</code></pre></section>
- <div className="results-head"><div><div className="eyebrow">METHOD INDEX</div><h2>{active === 'All methods' ? 'All methods' : active}</h2></div><span>{filtered.length} results</span></div>{filtered.length === 0 ? <div className="empty">No methods match “{query}”. Try another name or feature.</div> : groups.map((g) => <section className="group" key={g.category}><h3>{g.category}<span>{g.items.length}</span></h3><div className="cards">{g.items.map((m) => <article className="card" id={m.name} key={m.name}><div className="method-title"><h4>{m.name}</h4><a href={`#${m.name}`} aria-label={`Link to ${m.name}`}>↗</a></div><p>{m.description}</p><div className="code-label">SIGNATURE</div><pre className="signature"><code>{m.signature}</code></pre>{m.contextVariant && <details><summary>Context-aware variant</summary><pre className="signature"><code>{m.contextVariant}</code></pre></details>}<div className="code-label example-label">EXAMPLE</div><pre><code>{m.example}</code></pre></article>)}</div></section>)}<footer>Generated from gaespagram’s direct Client API · {entries.length} documented methods</footer></main></div>;
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [route, setRoute] = useState<{ page: PageId; method: string | null }>(() =>
+    parseHash(typeof window !== 'undefined' ? window.location.hash : ''),
+  );
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [query, setQuery] = useState<string>('');
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('gaespagram-theme', theme);
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseHash(window.location.hash);
+      setRoute(next);
+      if (next.method) {
+        setActiveCategory('All');
+        setQuery('');
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (event.key === '/' && !searchOpen) {
+        const tag = (document.activeElement?.tagName ?? '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          event.preventDefault();
+          setSearchOpen(true);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [searchOpen]);
+
+  const navigate = useCallback((page: PageId) => {
+    const hash = page === 'overview' ? '#/' : `#/${page}`;
+    if (window.location.hash !== hash) {
+      window.location.hash = hash;
+    } else {
+      setRoute({ page, method: null });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const selectCategory = useCallback((category: string) => {
+    setActiveCategory(category);
+    setQuery('');
+    setRoute({ page: 'reference', method: null });
+    if (window.location.hash !== '#/reference') {
+      window.location.hash = '#/reference';
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const jumpToMethod = useCallback((methodName: string) => {
+    setActiveCategory('All');
+    setQuery('');
+    setRoute({ page: 'reference', method: methodName });
+    if (window.location.hash !== `#${methodName}`) {
+      window.location.hash = `#${methodName}`;
+    } else {
+      const el = document.getElementById(methodName);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleSelectMethodFromSearch = useCallback(
+    (method: ApiMethod) => {
+      jumpToMethod(method.name);
+    },
+    [jumpToMethod],
+  );
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const year = useMemo(() => new Date().getFullYear(), []);
+
+  return (
+    <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <Sidebar
+        page={route.page}
+        activeCategory={activeCategory}
+        totalMethods={methods.length}
+        categories={categoryStats}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        onNavigate={navigate}
+        onSelectCategory={selectCategory}
+      />
+
+      <div className="main-column">
+        <Topbar
+          page={route.page}
+          activeCategory={activeCategory}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenMobile={() => setMobileOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onNavigate={navigate}
+        />
+
+        <main id="main-content" className="content-wrap">
+          {route.page === 'overview' && (
+            <OverviewPage
+              totalMethods={methods.length}
+              categories={categoryStats}
+              onNavigate={navigate}
+              onSelectCategory={selectCategory}
+            />
+          )}
+
+          {route.page === 'getting-started' && (
+            <GettingStartedPage onNavigate={navigate} />
+          )}
+
+          {route.page === 'reference' && (
+            <ReferencePage
+              methods={methods}
+              categories={categoryOrder}
+              activeCategory={activeCategory}
+              query={query}
+              highlightedMethod={route.method}
+              onChangeCategory={setActiveCategory}
+              onChangeQuery={setQuery}
+            />
+          )}
+
+          {route.page === 'examples' && (
+            <ExamplesPage onJumpToMethod={jumpToMethod} />
+          )}
+
+          {route.page === 'benchmarks' && <BenchmarksPage />}
+
+          <footer className="site-footer">
+            <div className="footer-left">
+              <strong>gaespagram</strong> · {methods.length} documented{' '}
+              <code>*telegram.Client</code> methods · MTProto layer 237
+            </div>
+            <div className="footer-right">
+              <button
+                type="button"
+                className="footer-link"
+                onClick={() => navigate('getting-started')}
+              >
+                Getting started
+              </button>
+              <button
+                type="button"
+                className="footer-link"
+                onClick={() => navigate('reference')}
+              >
+                API reference
+              </button>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="footer-link"
+              >
+                GitHub
+              </a>
+              <span className="footer-year">© {year}</span>
+            </div>
+          </footer>
+        </main>
+      </div>
+
+      <SearchModal
+        open={searchOpen}
+        methods={methods}
+        onClose={() => setSearchOpen(false)}
+        onSelectMethod={handleSelectMethodFromSearch}
+        onNavigate={navigate}
+      />
+    </div>
+  );
 }

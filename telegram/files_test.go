@@ -186,7 +186,7 @@ func TestSendAudioVideoAndStickerMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	kind = "sticker"
-	if _, err := c.SendStickerContext(context.Background(), peer, &schema.CInputDocument{Id: 1, AccessHash: 2}, nil); err != nil {
+	if _, err := c.sendStickerContext(context.Background(), peer, &schema.CInputDocument{Id: 1, AccessHash: 2}, nil); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -9,7 +9,7 @@ import (
 )
 
 // GetChatContext returns full information for a basic group, channel, or supergroup.
-func (c *Client) GetChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TMessagesChatFull, error) {
+func (c *Client) getChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TMessagesChatFull, error) {
 	if channel, ok := inputChannel(peer); ok {
 		value, err := c.Invoke(ctx, &schema.FChannelsGetFullChannel{Channel: channel})
 		if err != nil {
@@ -37,7 +37,7 @@ func (c *Client) GetChatContext(ctx context.Context, peer schema.TInputPeer) (sc
 }
 
 // GetChatMemberCountContext returns the member count for a group or channel.
-func (c *Client) GetChatMemberCountContext(ctx context.Context, peer schema.TInputPeer) (int32, error) {
+func (c *Client) getChatMemberCountContext(ctx context.Context, peer schema.TInputPeer) (int32, error) {
 	if channel, ok := inputChannel(peer); ok {
 		value, err := c.Invoke(ctx, &schema.FChannelsGetParticipants{Channel: channel, Filter: &schema.CChannelParticipantsRecent{}, Limit: 1})
 		if err != nil {
@@ -72,7 +72,7 @@ func (c *Client) GetChatMemberCountContext(ctx context.Context, peer schema.TInp
 }
 
 // DeleteChatContext removes a basic group or deletes a channel/supergroup.
-func (c *Client) DeleteChatContext(ctx context.Context, peer schema.TInputPeer) error {
+func (c *Client) deleteChatContext(ctx context.Context, peer schema.TInputPeer) error {
 	var request schema.Request
 	if channel, ok := inputChannel(peer); ok {
 		request = &schema.FChannelsDeleteChannel{Channel: channel}
@@ -86,7 +86,7 @@ func (c *Client) DeleteChatContext(ctx context.Context, peer schema.TInputPeer) 
 }
 
 // DeleteChatHistoryContext deletes or clears a peer's history through maxID.
-func (c *Client) DeleteChatHistoryContext(ctx context.Context, peer schema.TInputPeer, maxID int32, revoke, justClear bool) (schema.TMessagesAffectedHistory, error) {
+func (c *Client) deleteChatHistoryContext(ctx context.Context, peer schema.TInputPeer, maxID int32, revoke, justClear bool) (schema.TMessagesAffectedHistory, error) {
 	if peer == nil || maxID < 0 {
 		return nil, errors.New("telegram: invalid history deletion")
 	}
@@ -102,7 +102,7 @@ func (c *Client) DeleteChatHistoryContext(ctx context.Context, peer schema.TInpu
 }
 
 // MarkChatUnreadContext marks a dialog unread or clears its unread mark.
-func (c *Client) MarkChatUnreadContext(ctx context.Context, peer schema.TInputPeer, unread bool) error {
+func (c *Client) markChatUnreadContext(ctx context.Context, peer schema.TInputPeer, unread bool) error {
 	if peer == nil {
 		return errors.New("telegram: peer is required")
 	}
@@ -110,7 +110,7 @@ func (c *Client) MarkChatUnreadContext(ctx context.Context, peer schema.TInputPe
 }
 
 // PinChatContext pins or unpins a dialog.
-func (c *Client) PinChatContext(ctx context.Context, peer schema.TInputPeer, pinned bool) error {
+func (c *Client) pinChatContext(ctx context.Context, peer schema.TInputPeer, pinned bool) error {
 	if peer == nil {
 		return errors.New("telegram: peer is required")
 	}
@@ -118,12 +118,12 @@ func (c *Client) PinChatContext(ctx context.Context, peer schema.TInputPeer, pin
 }
 
 // ArchiveChatsContext moves dialogs to Telegram's archive folder.
-func (c *Client) ArchiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error) {
+func (c *Client) archiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error) {
 	return c.setChatFolder(ctx, peers, 1)
 }
 
 // UnarchiveChatsContext moves dialogs out of Telegram's archive folder.
-func (c *Client) UnarchiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error) {
+func (c *Client) unarchiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error) {
 	return c.setChatFolder(ctx, peers, 0)
 }
 
@@ -142,7 +142,7 @@ func (c *Client) setChatFolder(ctx context.Context, peers []schema.TInputPeer, f
 }
 
 // GetPeerDialogs returns the dialog records for the supplied peers.
-func (c *Client) GetPeerDialogs(ctx context.Context, peers []schema.TInputPeer) (schema.TMessagesPeerDialogs, error) {
+func (c *Client) getPeerDialogs(ctx context.Context, peers []schema.TInputPeer) (schema.TMessagesPeerDialogs, error) {
 	if len(peers) == 0 {
 		return nil, errors.New("telegram: peers are required")
 	}

@@ -21,9 +21,27 @@ import (
 const filePartSize = 512 * 1024
 const bigFileThreshold = 10 * 1024 * 1024
 
+// TransferProgress reports confirmed transfer progress. Total is zero when
+// the download size is not known in advance.
+type TransferProgress struct {
+	Transferred int64
+	Total       int64
+}
+
+// TransferProgressCallback receives serialized progress updates. It should
+// return quickly; upload callbacks run from transfer workers.
+type TransferProgressCallback func(TransferProgress)
+
 // UploadFile streams a file of the declared size to Telegram. The returned
 // input file can be used with media requests. Its reference is temporary.
-func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, name string) (schema.TInputFile, error) {
+func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, name string, callbacks ...TransferProgressCallback) (schema.TInputFile, error) {
+	if len(callbacks) > 1 {
+		return nil, errors.New("telegram: at most one transfer progress callback is allowed")
+	}
+	var progress TransferProgressCallback
+	if len(callbacks) == 1 {
+		progress = callbacks[0]
+	}
 	if source == nil || size <= 0 || name == "" {
 		return nil, errors.New("telegram: file reader, positive size and name are required")
 	}
@@ -51,6 +69,8 @@ func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, n
 	var wg sync.WaitGroup
 	var errMu sync.Mutex
 	var uploadErr error
+	var progressMu sync.Mutex
+	var transferred int64
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	for i := 0; i < workers; i++ {
@@ -73,6 +93,12 @@ func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, n
 						cancel()
 					}
 					errMu.Unlock()
+				}
+				if err == nil && progress != nil {
+					progressMu.Lock()
+					transferred += job.size
+					progress(TransferProgress{Transferred: transferred, Total: size})
+					progressMu.Unlock()
 				}
 			}
 		}()
@@ -109,7 +135,7 @@ func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, n
 			request = &schema.FUploadSaveFilePart{FileId: id, FilePart: part, Bytes: chunk}
 		}
 		select {
-		case jobs <- uploadPart{part: part, request: request, buffer: buffer}:
+		case jobs <- uploadPart{part: part, request: request, buffer: buffer, size: n}:
 		case <-ctx.Done():
 			close(jobs)
 			wg.Wait()
@@ -135,6 +161,7 @@ type uploadPart struct {
 	part    int32
 	request schema.Request
 	buffer  []byte
+	size    int64
 }
 
 // transferFloodWait coordinates retry delays across concurrent file parts.
@@ -189,7 +216,14 @@ func (r *downloadRequest) DownloadBuffer() []byte { return r.buffer }
 
 // DownloadFile writes a Telegram file to destination, returning bytes written.
 // It streams in bounded chunks and follows ordinary FILE_MIGRATE redirects.
-func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, location schema.TInputFileLocation) (int64, error) {
+func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, location schema.TInputFileLocation, callbacks ...TransferProgressCallback) (int64, error) {
+	if len(callbacks) > 1 {
+		return 0, errors.New("telegram: at most one transfer progress callback is allowed")
+	}
+	var progress TransferProgressCallback
+	if len(callbacks) == 1 {
+		progress = callbacks[0]
+	}
 	if destination == nil || location == nil {
 		return 0, errors.New("telegram: destination and file location are required")
 	}
@@ -240,6 +274,9 @@ func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, locati
 				return offset, errors.New("telegram: invalid writer result")
 			}
 			offset += int64(n)
+			if progress != nil {
+				progress(TransferProgress{Transferred: offset})
+			}
 			if writeErr != nil {
 				return offset, writeErr
 			}
@@ -254,7 +291,7 @@ func (c *Client) DownloadFile(ctx context.Context, destination io.Writer, locati
 }
 
 // SendMedia sends already prepared Telegram media with an optional caption.
-func (c *Client) SendMedia(ctx context.Context, peer schema.TInputPeer, media schema.TInputMedia, caption string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendMedia(ctx context.Context, peer schema.TInputPeer, media schema.TInputMedia, caption string, options *SendMessageOptions) (schema.TUpdates, error) {
 	if peer == nil || media == nil {
 		return nil, errors.New("telegram: peer and media are required")
 	}
@@ -292,7 +329,7 @@ func (c *Client) SendPhotoContext(ctx context.Context, peer schema.TInputPeer, s
 	if err != nil {
 		return nil, err
 	}
-	return c.SendMedia(ctx, peer, &schema.CInputMediaUploadedPhoto{File: file}, caption, options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaUploadedPhoto{File: file}, caption, options)
 }
 
 // SendDocumentContext uploads and sends a file with the supplied MIME type.
@@ -305,7 +342,7 @@ func (c *Client) SendDocumentContext(ctx context.Context, peer schema.TInputPeer
 		return nil, err
 	}
 	media := &schema.CInputMediaUploadedDocument{File: file, MimeType: mimeType, ForceFile: true, Attributes: []schema.TDocumentAttribute{&schema.CDocumentAttributeFilename{FileName: name}}}
-	return c.SendMedia(ctx, peer, media, caption, options)
+	return c.sendMedia(ctx, peer, media, caption, options)
 }
 
 // VideoOptions describes metadata supplied by the caller; the library does
@@ -333,7 +370,7 @@ func (c *Client) sendAttributedFile(ctx context.Context, peer schema.TInputPeer,
 		return nil, err
 	}
 	attributes = append(attributes, &schema.CDocumentAttributeFilename{FileName: name})
-	return c.SendMedia(ctx, peer, &schema.CInputMediaUploadedDocument{File: file, MimeType: mimeType, Attributes: attributes}, caption, options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaUploadedDocument{File: file, MimeType: mimeType, Attributes: attributes}, caption, options)
 }
 
 // SendVideoContext uploads and sends a video with caller-provided metadata.
@@ -367,9 +404,9 @@ func (c *Client) SendVoiceContext(ctx context.Context, peer schema.TInputPeer, s
 }
 
 // SendStickerContext sends an existing Telegram sticker document.
-func (c *Client) SendStickerContext(ctx context.Context, peer schema.TInputPeer, sticker schema.TInputDocument, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendStickerContext(ctx context.Context, peer schema.TInputPeer, sticker schema.TInputDocument, options *SendMessageOptions) (schema.TUpdates, error) {
 	if sticker == nil {
 		return nil, errors.New("telegram: sticker is required")
 	}
-	return c.SendMedia(ctx, peer, &schema.CInputMediaDocument{Id: sticker}, "", options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaDocument{Id: sticker}, "", options)
 }

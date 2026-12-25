@@ -18,7 +18,7 @@ type InlineQueryOptions struct {
 }
 
 // GetInlineBotResultsContext asks an inline bot for results usable in peer.
-func (c *Client) GetInlineBotResultsContext(ctx context.Context, bot schema.TInputUser, peer schema.TInputPeer, query string, options InlineQueryOptions) (*schema.CMessagesBotResults, error) {
+func (c *Client) getInlineBotResultsContext(ctx context.Context, bot schema.TInputUser, peer schema.TInputPeer, query string, options InlineQueryOptions) (*schema.CMessagesBotResults, error) {
 	if bot == nil || peer == nil {
 		return nil, errors.New("telegram: bot and peer are required")
 	}
@@ -38,7 +38,7 @@ func (c *Client) GetInlineBotResultsContext(ctx context.Context, bot schema.TInp
 }
 
 // SendInlineBotResultContext sends a selected result returned by GetInlineBotResults.
-func (c *Client) SendInlineBotResultContext(ctx context.Context, peer schema.TInputPeer, queryID int64, resultID string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendInlineBotResultContext(ctx context.Context, peer schema.TInputPeer, queryID int64, resultID string, options *SendMessageOptions) (schema.TUpdates, error) {
 	if peer == nil || queryID == 0 || resultID == "" {
 		return nil, errors.New("telegram: peer, query ID and result ID are required")
 	}
@@ -57,7 +57,7 @@ func (c *Client) SendInlineBotResultContext(ctx context.Context, peer schema.TIn
 }
 
 // AnswerInlineQueryContext publishes inline results to the current bot query.
-func (c *Client) AnswerInlineQueryContext(ctx context.Context, queryID int64, results []schema.TInputBotInlineResult, cacheSeconds int32, private, gallery bool, nextOffset *string, switchPM *schema.TInlineBotSwitchPM) error {
+func (c *Client) answerInlineQueryContext(ctx context.Context, queryID int64, results []schema.TInputBotInlineResult, cacheSeconds int32, private, gallery bool, nextOffset *string, switchPM *schema.TInlineBotSwitchPM) error {
 	if queryID == 0 || cacheSeconds < 0 {
 		return errors.New("telegram: invalid inline query answer")
 	}
@@ -70,7 +70,7 @@ func (c *Client) AnswerInlineQueryContext(ctx context.Context, queryID int64, re
 }
 
 // AnswerGuestQueryContext returns an inline result to a guest-chat query.
-func (c *Client) AnswerGuestQueryContext(ctx context.Context, queryID int64, result schema.TInputBotInlineResult) (schema.TInputBotInlineMessageID, error) {
+func (c *Client) answerGuestQueryContext(ctx context.Context, queryID int64, result schema.TInputBotInlineResult) (schema.TInputBotInlineMessageID, error) {
 	if queryID == 0 || result == nil {
 		return nil, errors.New("telegram: query ID and result are required")
 	}
@@ -86,7 +86,7 @@ func (c *Client) AnswerGuestQueryContext(ctx context.Context, queryID int64, res
 }
 
 // AnswerWebAppQueryContext sends the selected result for a Web App query.
-func (c *Client) AnswerWebAppQueryContext(ctx context.Context, queryID string, result schema.TInputBotInlineResult) (schema.TWebViewMessageSent, error) {
+func (c *Client) answerWebAppQueryContext(ctx context.Context, queryID string, result schema.TInputBotInlineResult) (schema.TWebViewMessageSent, error) {
 	if queryID == "" || result == nil {
 		return nil, errors.New("telegram: query ID and result are required")
 	}
@@ -102,7 +102,7 @@ func (c *Client) AnswerWebAppQueryContext(ctx context.Context, queryID string, r
 }
 
 // SendWebAppCustomRequestContext invokes a custom method exposed by a bot Web App.
-func (c *Client) SendWebAppCustomRequestContext(ctx context.Context, bot schema.TInputUser, method string, params schema.TDataJSON) (schema.TDataJSON, error) {
+func (c *Client) sendWebAppCustomRequestContext(ctx context.Context, bot schema.TInputUser, method string, params schema.TDataJSON) (schema.TDataJSON, error) {
 	if bot == nil || method == "" || params == nil {
 		return nil, errors.New("telegram: bot, method and JSON params are required")
 	}
@@ -118,7 +118,7 @@ func (c *Client) SendWebAppCustomRequestContext(ctx context.Context, bot schema.
 }
 
 // RequestCallbackAnswerContext retrieves the answer for a button on a message.
-func (c *Client) RequestCallbackAnswerContext(ctx context.Context, peer schema.TInputPeer, messageID int32, data []byte, game bool) (*schema.CMessagesBotCallbackAnswer, error) {
+func (c *Client) requestCallbackAnswerContext(ctx context.Context, peer schema.TInputPeer, messageID int32, data []byte, game bool) (*schema.CMessagesBotCallbackAnswer, error) {
 	if peer == nil || messageID <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}
@@ -142,7 +142,7 @@ type BotInfoEdit struct{ Name, About, Description *string }
 
 // SetBotInfo updates name, short description and description for a language.
 // A nil bot edits the current bot's information.
-func (c *Client) SetBotInfo(ctx context.Context, bot schema.TInputUser, language string, edit BotInfoEdit) error {
+func (c *Client) setBotInfo(ctx context.Context, bot schema.TInputUser, language string, edit BotInfoEdit) error {
 	if edit.Name == nil && edit.About == nil && edit.Description == nil {
 		return errors.New("telegram: no bot information supplied")
 	}
@@ -154,7 +154,7 @@ func (c *Client) SetBotInfo(ctx context.Context, bot schema.TInputUser, language
 }
 
 // GetBotInfo retrieves localized bot information; nil bot means the current bot.
-func (c *Client) GetBotInfo(ctx context.Context, bot schema.TInputUser, language string) (schema.TBotsBotInfo, error) {
+func (c *Client) getBotInfo(ctx context.Context, bot schema.TInputUser, language string) (schema.TBotsBotInfo, error) {
 	var input *schema.TInputUser
 	if bot != nil {
 		input = &bot
@@ -171,22 +171,22 @@ func (c *Client) GetBotInfo(ctx context.Context, bot schema.TInputUser, language
 }
 
 // SetBotName updates a bot's localized display name.
-func (c *Client) SetBotName(ctx context.Context, language, name string) error {
-	return c.SetBotInfo(ctx, nil, language, BotInfoEdit{Name: &name})
+func (c *Client) setBotName(ctx context.Context, language, name string) error {
+	return c.setBotInfo(ctx, nil, language, BotInfoEdit{Name: &name})
 }
 
 // SetBotInfoDescription updates a bot's localized description.
-func (c *Client) SetBotInfoDescription(ctx context.Context, language, description string) error {
-	return c.SetBotInfo(ctx, nil, language, BotInfoEdit{Description: &description})
+func (c *Client) setBotInfoDescription(ctx context.Context, language, description string) error {
+	return c.setBotInfo(ctx, nil, language, BotInfoEdit{Description: &description})
 }
 
 // SetBotInfoShortDescription updates a bot's localized short description.
-func (c *Client) SetBotInfoShortDescription(ctx context.Context, language, description string) error {
-	return c.SetBotInfo(ctx, nil, language, BotInfoEdit{About: &description})
+func (c *Client) setBotInfoShortDescription(ctx context.Context, language, description string) error {
+	return c.setBotInfo(ctx, nil, language, BotInfoEdit{About: &description})
 }
 
 // SetBotMenuButton configures the current bot's menu button for a user.
-func (c *Client) SetBotMenuButton(ctx context.Context, user schema.TInputUser, button schema.TBotMenuButton) error {
+func (c *Client) setBotMenuButton(ctx context.Context, user schema.TInputUser, button schema.TBotMenuButton) error {
 	if user == nil || button == nil {
 		return errors.New("telegram: user and menu button are required")
 	}
@@ -194,7 +194,7 @@ func (c *Client) SetBotMenuButton(ctx context.Context, user schema.TInputUser, b
 }
 
 // GetBotMenuButton retrieves the current bot's menu button for a user.
-func (c *Client) GetBotMenuButton(ctx context.Context, user schema.TInputUser) (schema.TBotMenuButton, error) {
+func (c *Client) getBotMenuButton(ctx context.Context, user schema.TInputUser) (schema.TBotMenuButton, error) {
 	if user == nil {
 		return nil, errors.New("telegram: user is required")
 	}
@@ -210,7 +210,7 @@ func (c *Client) GetBotMenuButton(ctx context.Context, user schema.TInputUser) (
 }
 
 // SetBotDefaultPrivileges applies default admin rights for groups and channels.
-func (c *Client) SetBotDefaultPrivileges(ctx context.Context, group, broadcast schema.TChatAdminRights) error {
+func (c *Client) setBotDefaultPrivileges(ctx context.Context, group, broadcast schema.TChatAdminRights) error {
 	if group == nil || broadcast == nil {
 		return errors.New("telegram: group and broadcast admin rights are required")
 	}

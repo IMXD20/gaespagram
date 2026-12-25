@@ -48,19 +48,19 @@ func TestRichMessages(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx, peer := context.Background(), &schema.CInputPeerSelf{}
-	if _, err := c.SendLocationContext(ctx, peer, 12, 34, nil); err != nil {
+	if _, err := c.sendLocationContext(ctx, peer, 12, 34, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SendContactContext(ctx, peer, "+123", "A", "", "", nil); err != nil {
+	if _, err := c.sendContactContext(ctx, peer, "+123", "A", "", "", nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SendDiceContext(ctx, peer, "", nil); err != nil {
+	if _, err := c.sendDiceContext(ctx, peer, "", nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SendPollContext(ctx, peer, "Q", []string{"A", "B"}, PollOptions{Quiz: true, CorrectAnswers: []int32{1}}, nil); err != nil {
+	if _, err := c.sendPollContext(ctx, peer, "Q", []string{"A", "B"}, PollOptions{Quiz: true, CorrectAnswers: []int32{1}}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.VotePollContext(ctx, peer, 5, nil); err != nil {
+	if _, err := c.votePollContext(ctx, peer, 5, nil); err != nil {
 		t.Fatal(err)
 	}
 	if step != 5 {

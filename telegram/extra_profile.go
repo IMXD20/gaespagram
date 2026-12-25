@@ -9,7 +9,7 @@ import (
 )
 
 // GetFullUserContext retrieves full user information, including shared profile fields.
-func (c *Client) GetFullUserContext(ctx context.Context, user schema.TInputUser) (schema.TUsersUserFull, error) {
+func (c *Client) getFullUserContext(ctx context.Context, user schema.TInputUser) (schema.TUsersUserFull, error) {
 	if user == nil {
 		return nil, errors.New("telegram: user is required")
 	}
@@ -25,7 +25,7 @@ func (c *Client) GetFullUserContext(ctx context.Context, user schema.TInputUser)
 }
 
 // GetDefaultEmojiStatuses returns account emoji status presets.
-func (c *Client) GetDefaultEmojiStatuses(ctx context.Context, hash int64) (schema.TAccountEmojiStatuses, error) {
+func (c *Client) getDefaultEmojiStatuses(ctx context.Context, hash int64) (schema.TAccountEmojiStatuses, error) {
 	value, err := c.Invoke(ctx, &schema.FAccountGetDefaultEmojiStatuses{Hash: hash})
 	if err != nil {
 		return nil, err
@@ -38,7 +38,7 @@ func (c *Client) GetDefaultEmojiStatuses(ctx context.Context, hash int64) (schem
 }
 
 // SetEmojiStatus sets an emoji status. Use schema.CEmojiStatusEmpty{} to clear it.
-func (c *Client) SetEmojiStatus(ctx context.Context, status schema.TEmojiStatus) error {
+func (c *Client) setEmojiStatus(ctx context.Context, status schema.TEmojiStatus) error {
 	if status == nil {
 		return errors.New("telegram: emoji status is required")
 	}
@@ -46,7 +46,7 @@ func (c *Client) SetEmojiStatus(ctx context.Context, status schema.TEmojiStatus)
 }
 
 // DeleteAccount requests account deletion with an optional reason and password proof.
-func (c *Client) DeleteAccount(ctx context.Context, reason string, password schema.TInputCheckPasswordSRP) error {
+func (c *Client) deleteAccount(ctx context.Context, reason string, password schema.TInputCheckPasswordSRP) error {
 	var proof *schema.TInputCheckPasswordSRP
 	if password != nil {
 		proof = &password
@@ -55,7 +55,7 @@ func (c *Client) DeleteAccount(ctx context.Context, reason string, password sche
 }
 
 // GetMessageEffects returns Telegram's available message effects.
-func (c *Client) GetMessageEffects(ctx context.Context, hash int32) (schema.TMessagesAvailableEffects, error) {
+func (c *Client) getMessageEffects(ctx context.Context, hash int32) (schema.TMessagesAvailableEffects, error) {
 	value, err := c.Invoke(ctx, &schema.FMessagesGetAvailableEffects{Hash: hash})
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (c *Client) GetMessageEffects(ctx context.Context, hash int32) (schema.TMes
 }
 
 // GetStickers fetches one sticker pack by its short name.
-func (c *Client) GetStickers(ctx context.Context, emoji string, hash int64) (schema.TMessagesStickers, error) {
+func (c *Client) getStickers(ctx context.Context, emoji string, hash int64) (schema.TMessagesStickers, error) {
 	if emoji == "" {
 		return nil, errors.New("telegram: sticker emoji is required")
 	}

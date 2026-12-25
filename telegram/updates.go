@@ -117,7 +117,7 @@ func (u *UpdateStream) RecoverChannel(ctx context.Context, id int64, state Chann
 // StartUpdateSync consumes the client's update stream. With a saved checkpoint
 // it first fetches missed updates; without one it starts at Telegram's current
 // state. Consume either this stream or Client.Updates, not both.
-func (c *Client) StartUpdateSync(ctx context.Context, initial *UpdateState) (*UpdateStream, error) {
+func (c *Client) startUpdateSync(ctx context.Context, initial *UpdateState) (*UpdateStream, error) {
 	c.mu.Lock()
 	if !c.authorized {
 		c.mu.Unlock()

@@ -30,19 +30,19 @@ func TestSessionMethods(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
-	if _, err := c.GetActiveSessionsContext(ctx); err != nil {
+	if _, err := c.getActiveSessionsContext(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.TerminateSessionContext(ctx, 42); err != nil {
+	if err := c.terminateSessionContext(ctx, 42); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.TerminateAllOtherSessionsContext(ctx); err != nil {
+	if err := c.terminateAllOtherSessionsContext(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := c.GetPasswordHintContext(ctx); err != nil || got == nil || *got != hint {
+	if got, err := c.getPasswordHintContext(ctx); err != nil || got == nil || *got != hint {
 		t.Fatalf("hint: %v %v", got, err)
 	}
-	if err := c.AcceptTermsOfService(ctx, &schema.CDataJSON{Data: "{}"}); err != nil {
+	if err := c.acceptTermsOfService(ctx, &schema.CDataJSON{Data: "{}"}); err != nil {
 		t.Fatal(err)
 	}
 }

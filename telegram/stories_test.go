@@ -37,23 +37,23 @@ func TestStoryMethods(t *testing.T) {
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx, peer := context.Background(), &schema.CInputPeerSelf{}
 	caption := "hello"
-	if _, err := c.PostStoryContext(ctx, peer, &schema.CInputMediaEmpty{}, StoryOptions{Privacy: []schema.TInputPrivacyRule{&schema.CInputPrivacyValueAllowAll{}}, Caption: &caption}); err != nil {
+	if _, err := c.postStoryContext(ctx, peer, &schema.CInputMediaEmpty{}, StoryOptions{Privacy: []schema.TInputPrivacyRule{&schema.CInputPrivacyValueAllowAll{}}, Caption: &caption}); err != nil {
 		t.Fatal(err)
 	}
 	empty := ""
-	if _, err := c.EditStoryContext(ctx, peer, 5, StoryEdit{Caption: &empty}); err != nil {
+	if _, err := c.editStoryContext(ctx, peer, 5, StoryEdit{Caption: &empty}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetStoriesContext(ctx, peer, []int32{5}); err != nil {
+	if _, err := c.getStoriesContext(ctx, peer, []int32{5}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetChatActiveStoriesContext(ctx, peer); err != nil {
+	if _, err := c.getChatActiveStoriesContext(ctx, peer); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.CanPostStoryContext(ctx, peer); err != nil {
+	if _, err := c.canPostStoryContext(ctx, peer); err != nil {
 		t.Fatal(err)
 	}
-	if ids, err := c.DeleteStoriesContext(ctx, peer, []int32{5}); err != nil || len(ids) != 1 || ids[0] != 5 {
+	if ids, err := c.deleteStoriesContext(ctx, peer, []int32{5}); err != nil || len(ids) != 1 || ids[0] != 5 {
 		t.Fatalf("delete: %v %v", ids, err)
 	}
 }

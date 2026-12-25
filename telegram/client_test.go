@@ -192,14 +192,14 @@ func TestPhoneMigrationAndLogin(t *testing.T) {
 		return nil, errors.New("unknown DC")
 	}
 	c := fakeOpen(t, 2, dial)
-	sent, err := c.SendCodeContext(context.Background(), " +15551234567 ", nil)
+	sent, err := c.sendCodeContext(context.Background(), " +15551234567 ", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := sent.(*schema.CAuthSentCode); !ok || c.DC() != 1 {
 		t.Fatalf("migration failed %#v DC %d", sent, c.DC())
 	}
-	if _, err = c.SignInContext(context.Background(), "+15551234567", "hash", "12345"); err != nil {
+	if _, err = c.signInContext(context.Background(), "+15551234567", "hash", "12345"); err != nil {
 		t.Fatal(err)
 	}
 	if !c.Authorized() {
@@ -303,7 +303,7 @@ func TestAuthorizedMigrationTransfersAndFileKeepsMain(t *testing.T) {
 				return home, nil
 			}
 			c := fakeOpen(t, 2, dial)
-			if _, err := c.SignInBotContext(context.Background(), "test-token"); err != nil {
+			if _, err := c.signInBotContext(context.Background(), "test-token"); err != nil {
 				t.Fatal(err)
 			}
 			value, err := c.Invoke(context.Background(), &schema.FUpdatesGetState{})
@@ -351,7 +351,7 @@ func TestBotLoginAndPasswordRequired(t *testing.T) {
 		return nil, errors.New("unexpected request")
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	_, err := c.SignInContext(context.Background(), "+15551234567", "hash", "12345")
+	_, err := c.signInContext(context.Background(), "+15551234567", "hash", "12345")
 	var rpc *schema.RPCError
 	if !errors.As(err, &rpc) || rpc.Message != "SESSION_PASSWORD_NEEDED" {
 		t.Fatalf("password error: %v", err)
@@ -359,7 +359,7 @@ func TestBotLoginAndPasswordRequired(t *testing.T) {
 	if c.Authorized() {
 		t.Fatal("password challenge marked authorized")
 	}
-	if _, err = c.SignInBotContext(context.Background(), "bot-token"); err != nil {
+	if _, err = c.signInBotContext(context.Background(), "bot-token"); err != nil {
 		t.Fatal(err)
 	}
 	if !c.Authorized() {
@@ -383,10 +383,10 @@ func TestLogoutRemovesSavedKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = c.SignInBotContext(context.Background(), "token"); err != nil {
+	if _, err = c.signInBotContext(context.Background(), "token"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = c.LogOut(context.Background()); err != nil {
+	if _, err = c.logOut(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	if err = c.Close(); err != nil {
@@ -495,20 +495,20 @@ func TestLoginVariants(t *testing.T) {
 		return nil, errors.New("unexpected request")
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	if _, err := c.SendCodeContext(context.Background(), "+15551234567", nil); err != nil {
+	if _, err := c.sendCodeContext(context.Background(), "+15551234567", nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.ResendCode(context.Background(), "+15551234567", "first", nil); err != nil {
+	if _, err := c.resendCode(context.Background(), "+15551234567", "first", nil); err != nil {
 		t.Fatal(err)
 	}
-	result, err := c.SignInWithEmail(context.Background(), "+15551234567", "second", &schema.CEmailVerificationCode{Code: "12345"})
+	result, err := c.signInWithEmail(context.Background(), "+15551234567", "second", &schema.CEmailVerificationCode{Code: "12345"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := result.(*schema.CAuthAuthorizationSignUpRequired); !ok || c.Authorized() {
 		t.Fatal("signup requirement was not preserved")
 	}
-	if _, err = c.SignUp(context.Background(), "+15551234567", "second", "Test", "User"); err != nil {
+	if _, err = c.signUp(context.Background(), "+15551234567", "second", "Test", "User"); err != nil {
 		t.Fatal(err)
 	}
 	if !c.Authorized() {
@@ -524,7 +524,7 @@ func TestSendCodeCanReturnExistingAuthorization(t *testing.T) {
 		return nil, errors.New("unexpected request")
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	result, err := c.SendCodeContext(context.Background(), "+15551234567", nil)
+	result, err := c.sendCodeContext(context.Background(), "+15551234567", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

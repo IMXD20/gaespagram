@@ -10,7 +10,7 @@ import (
 )
 
 // GetChatPhotosContext returns one page of profile photos for a user.
-func (c *Client) GetChatPhotosContext(ctx context.Context, user schema.TInputUser, offset int32, maxID int64, limit int32) (schema.TPhotosPhotos, error) {
+func (c *Client) getChatPhotosContext(ctx context.Context, user schema.TInputUser, offset int32, maxID int64, limit int32) (schema.TPhotosPhotos, error) {
 	if user == nil || offset < 0 || maxID < 0 || limit <= 0 {
 		return nil, errors.New("telegram: invalid profile photo query")
 	}
@@ -26,7 +26,7 @@ func (c *Client) GetChatPhotosContext(ctx context.Context, user schema.TInputUse
 }
 
 // SetProfilePhoto uploads and sets the account's profile photo.
-func (c *Client) SetProfilePhoto(ctx context.Context, source io.Reader, size int64, name string) (schema.TPhotosPhoto, error) {
+func (c *Client) setProfilePhoto(ctx context.Context, source io.Reader, size int64, name string) (schema.TPhotosPhoto, error) {
 	if source == nil || size < 0 {
 		return nil, errors.New("telegram: photo source and valid size are required")
 	}
@@ -46,7 +46,7 @@ func (c *Client) SetProfilePhoto(ctx context.Context, source io.Reader, size int
 }
 
 // DeleteProfilePhotos removes the selected profile photos by input reference.
-func (c *Client) DeleteProfilePhotos(ctx context.Context, photos []schema.TInputPhoto) ([]int64, error) {
+func (c *Client) deleteProfilePhotos(ctx context.Context, photos []schema.TInputPhoto) ([]int64, error) {
 	if len(photos) == 0 {
 		return nil, errors.New("telegram: profile photos are required")
 	}

@@ -3,9 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f6f2" />
-    <meta name="description" content="Complete high-level Go API reference for gaespagram's Telegram MTProto client." />
-    <title>gaespagram · Go API reference</title>
+    <meta name="theme-color" content="#f8f9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1311" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Documentation and complete high-level Go API reference for gaespagram, a lightweight Telegram MTProto client."
+    />
+    <title>gaespagram · Go MTProto API Docs</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('gaespagram-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

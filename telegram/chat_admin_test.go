@@ -42,34 +42,34 @@ func TestChatAdministration(t *testing.T) {
 	ctx := context.Background()
 	user := &schema.CInputUser{UserId: 1}
 	group, channel := &schema.CInputPeerChat{ChatId: 7}, &schema.CInputPeerChannel{ChannelId: 8}
-	if _, err := c.CreateGroupContext(ctx, "group", []schema.TInputUser{user}); err != nil {
+	if _, err := c.createGroupContext(ctx, "group", []schema.TInputUser{user}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.CreateChannelContext(ctx, "channel", ""); err != nil {
+	if _, err := c.createChannelContext(ctx, "channel", ""); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.CreateSupergroupContext(ctx, "forum", "", true); err != nil {
+	if _, err := c.createSupergroupContext(ctx, "forum", "", true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetChatTitleContext(ctx, group, "renamed"); err != nil {
+	if _, err := c.setChatTitleContext(ctx, group, "renamed"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetChatTitleContext(ctx, channel, "renamed"); err != nil {
+	if _, err := c.setChatTitleContext(ctx, channel, "renamed"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SetChatDescriptionContext(ctx, channel, "about"); err != nil {
+	if err := c.setChatDescriptionContext(ctx, channel, "about"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SetChatUsernameContext(ctx, channel, "name"); err != nil {
+	if err := c.setChatUsernameContext(ctx, channel, "name"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetChatPermissionsContext(ctx, channel, &schema.CChatBannedRights{}); err != nil {
+	if _, err := c.setChatPermissionsContext(ctx, channel, &schema.CChatBannedRights{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetSlowModeContext(ctx, channel, 10); err != nil {
+	if _, err := c.setSlowModeContext(ctx, channel, 10); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.PromoteChatMemberContext(ctx, channel, user, &schema.CChatAdminRights{}, nil); err != nil {
+	if _, err := c.promoteChatMemberContext(ctx, channel, user, &schema.CChatAdminRights{}, nil); err != nil {
 		t.Fatal(err)
 	}
 }

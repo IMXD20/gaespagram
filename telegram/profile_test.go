@@ -41,23 +41,23 @@ func TestProfileMethods(t *testing.T) {
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
 	empty := ""
-	if _, err := c.UpdateProfile(ctx, ProfileEdit{About: &empty}); err != nil {
+	if _, err := c.updateProfile(ctx, ProfileEdit{About: &empty}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetUsernameContext(ctx, ""); err != nil {
+	if _, err := c.setUsernameContext(ctx, ""); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.UpdateStatusContext(ctx, false); err != nil {
+	if err := c.updateStatusContext(ctx, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SetBirthdateContext(ctx, nil); err != nil {
+	if err := c.setBirthdateContext(ctx, nil); err != nil {
 		t.Fatal(err)
 	}
 	peer := &schema.CInputPeerUser{UserId: 5}
-	if err := c.BlockUserContext(ctx, peer); err != nil {
+	if err := c.blockUserContext(ctx, peer); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.UnblockUserContext(ctx, peer); err != nil {
+	if err := c.unblockUserContext(ctx, peer); err != nil {
 		t.Fatal(err)
 	}
 }

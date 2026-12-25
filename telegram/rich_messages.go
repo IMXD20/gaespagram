@@ -9,27 +9,27 @@ import (
 )
 
 // SendLocationContext sends geographic coordinates.
-func (c *Client) SendLocationContext(ctx context.Context, peer schema.TInputPeer, latitude, longitude float64, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendLocationContext(ctx context.Context, peer schema.TInputPeer, latitude, longitude float64, options *SendMessageOptions) (schema.TUpdates, error) {
 	if math.IsNaN(latitude) || math.IsNaN(longitude) || math.IsInf(latitude, 0) || math.IsInf(longitude, 0) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180 {
 		return nil, errors.New("telegram: invalid coordinates")
 	}
-	return c.SendMedia(ctx, peer, &schema.CInputMediaGeoPoint{GeoPoint: &schema.CInputGeoPoint{Lat: latitude, Long: longitude}}, "", options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaGeoPoint{GeoPoint: &schema.CInputGeoPoint{Lat: latitude, Long: longitude}}, "", options)
 }
 
 // SendContactContext sends a phone contact as a message.
-func (c *Client) SendContactContext(ctx context.Context, peer schema.TInputPeer, phone, firstName, lastName, vcard string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendContactContext(ctx context.Context, peer schema.TInputPeer, phone, firstName, lastName, vcard string, options *SendMessageOptions) (schema.TUpdates, error) {
 	if phone == "" || firstName == "" {
 		return nil, errors.New("telegram: phone and first name are required")
 	}
-	return c.SendMedia(ctx, peer, &schema.CInputMediaContact{PhoneNumber: phone, FirstName: firstName, LastName: lastName, Vcard: vcard}, "", options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaContact{PhoneNumber: phone, FirstName: firstName, LastName: lastName, Vcard: vcard}, "", options)
 }
 
 // SendDiceContext sends one of Telegram's supported animated dice emoji.
-func (c *Client) SendDiceContext(ctx context.Context, peer schema.TInputPeer, emoji string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendDiceContext(ctx context.Context, peer schema.TInputPeer, emoji string, options *SendMessageOptions) (schema.TUpdates, error) {
 	if emoji == "" {
 		emoji = "🎲"
 	}
-	return c.SendMedia(ctx, peer, &schema.CInputMediaDice{Emoticon: emoji}, "", options)
+	return c.sendMedia(ctx, peer, &schema.CInputMediaDice{Emoticon: emoji}, "", options)
 }
 
 // PollOptions controls voting behavior. CorrectAnswers contains zero-based
@@ -41,7 +41,7 @@ type PollOptions struct {
 }
 
 // SendPollContext sends a poll with plain-text question and answer choices.
-func (c *Client) SendPollContext(ctx context.Context, peer schema.TInputPeer, question string, choices []string, poll PollOptions, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendPollContext(ctx context.Context, peer schema.TInputPeer, question string, choices []string, poll PollOptions, options *SendMessageOptions) (schema.TUpdates, error) {
 	if question == "" || len(choices) < 2 || len(choices) > 10 || (poll.ClosePeriod != nil && *poll.ClosePeriod <= 0) {
 		return nil, errors.New("telegram: invalid poll")
 	}
@@ -61,11 +61,11 @@ func (c *Client) SendPollContext(ctx context.Context, peer schema.TInputPeer, qu
 	if poll.CorrectAnswers != nil {
 		media.CorrectAnswers = &poll.CorrectAnswers
 	}
-	return c.SendMedia(ctx, peer, media, "", options)
+	return c.sendMedia(ctx, peer, media, "", options)
 }
 
 // VotePollContext selects answer option bytes. An empty list retracts the vote.
-func (c *Client) VotePollContext(ctx context.Context, peer schema.TInputPeer, messageID int32, options [][]byte) (schema.TUpdates, error) {
+func (c *Client) votePollContext(ctx context.Context, peer schema.TInputPeer, messageID int32, options [][]byte) (schema.TUpdates, error) {
 	if peer == nil || messageID <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}

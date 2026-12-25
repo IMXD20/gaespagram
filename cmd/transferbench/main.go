@@ -5,7 +5,9 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
+	"encoding/binary"
 	"flag"
 	"fmt"
 	"io"
@@ -90,7 +92,18 @@ func run() error {
 	if _, err := client.SignInBot(token); err != nil {
 		return fmt.Errorf("sign in: %w", err)
 	}
-	peer, err := client.ResolvePeerContext(ctx, *chat)
+	resolved, err := client.ResolvePeer(*chat)
+	var peer schema.TInputPeer
+	if err == nil {
+		switch resolved.Type {
+		case telegram.ChatPrivate:
+			peer = &schema.CInputPeerUser{UserId: resolved.ID, AccessHash: resolved.AccessHash}
+		case telegram.ChatGroup:
+			peer = &schema.CInputPeerChat{ChatId: resolved.ID}
+		case telegram.ChatSupergroup, telegram.ChatChannel:
+			peer = &schema.CInputPeerChannel{ChannelId: resolved.ID, AccessHash: resolved.AccessHash}
+		}
+	}
 	if err != nil {
 		peer = &schema.CInputPeerUser{UserId: *chat}
 	}
@@ -113,16 +126,24 @@ func run() error {
 		return fmt.Errorf("upload: %w", err)
 	}
 	media := &schema.CInputMediaUploadedDocument{File: file, ForceFile: true, MimeType: "application/octet-stream", Attributes: []schema.TDocumentAttribute{&schema.CDocumentAttributeFilename{FileName: name}}}
-	updates, err := client.SendMedia(ctx, peer, media, "gaespagram transfer benchmark", nil)
+	var random [8]byte
+	if _, err = rand.Read(random[:]); err != nil {
+		return fmt.Errorf("random message ID: %w", err)
+	}
+	value, err := client.Invoke(ctx, &schema.FMessagesSendMedia{Peer: peer, Media: media, Message: "gaespagram transfer benchmark", RandomId: int64(binary.LittleEndian.Uint64(random[:]))})
 	if err != nil {
 		return fmt.Errorf("send: %w", err)
 	}
-	u, ok := updates.(*schema.CUpdates)
+	u, ok := value.(schema.TUpdates)
 	if !ok {
-		return fmt.Errorf("unexpected send result %T", updates)
+		return fmt.Errorf("unexpected send result %T", value)
+	}
+	updates, ok := u.(*schema.CUpdates)
+	if !ok {
+		return fmt.Errorf("unexpected send updates %T", u)
 	}
 	var doc *schema.CDocument
-	for _, update := range u.Updates {
+	for _, update := range updates.Updates {
 		if next, ok := update.(*schema.CUpdateNewMessage); ok {
 			if message, ok := next.Message.(*schema.CMessage); ok && message.Media != nil {
 				if attachment, ok := (*message.Media).(*schema.CMessageMediaDocument); ok && attachment.Document != nil {

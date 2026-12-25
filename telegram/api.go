@@ -42,7 +42,7 @@ func (a *Client) ResolveUsername(username string) (Peer, error) {
 		return Peer{}, err
 	}
 	defer cancel()
-	peer, err := a.ResolveUsernameContext(ctx, username)
+	peer, err := a.resolveUsernameContext(ctx, username)
 	if err != nil {
 		return Peer{}, err
 	}
@@ -73,7 +73,7 @@ func (a *Client) targetContext(ref any) (context.Context, context.CancelFunc, sc
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	peer, err := a.ResolvePeerContext(ctx, unwrapTarget(ref))
+	peer, err := a.resolvePeerContext(ctx, unwrapTarget(ref))
 	if err != nil {
 		cancel()
 		return nil, nil, nil, err
@@ -106,7 +106,7 @@ func (a *Client) ResolvePeer(ref any) (Peer, error) {
 		return Peer{}, err
 	}
 	defer cancel()
-	peer, err := a.ResolvePeerContext(ctx, unwrapTarget(ref))
+	peer, err := a.resolvePeerContext(ctx, unwrapTarget(ref))
 	if err != nil {
 		return Peer{}, err
 	}
@@ -124,7 +124,7 @@ func (a *Client) SendMessage(to any, text string, options ...MessageOptions) (Me
 	if err != nil {
 		return MessageResult{}, err
 	}
-	updates, err := a.SendMessageContext(ctx, peer, text, low)
+	updates, err := a.sendMessageContext(ctx, peer, text, low)
 	if err != nil {
 		return MessageResult{}, err
 	}
@@ -144,7 +144,7 @@ func (a *Client) EditMessageText(to any, id int32, text string) (ActionResult, e
 		return ActionResult{}, err
 	}
 	defer cancel()
-	updates, err := a.EditMessageTextContext(ctx, peer, id, text)
+	updates, err := a.editMessageTextContext(ctx, peer, id, text)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -164,7 +164,7 @@ func (a *Client) GetMessages(from any, ids ...int32) (MessagePage, error) {
 		return MessagePage{}, err
 	}
 	defer cancel()
-	page, err := a.GetMessagesContext(ctx, peer, ids)
+	page, err := a.getMessagesContext(ctx, peer, ids)
 	if err != nil {
 		return MessagePage{}, err
 	}
@@ -181,7 +181,7 @@ func (a *Client) GetHistory(from any, options HistoryOptions) (MessagePage, erro
 	if options.Limit == 0 {
 		options.Limit = 50
 	}
-	page, err := a.GetChatHistory(ctx, peer, options.OffsetID, options.Limit)
+	page, err := a.getChatHistory(ctx, peer, options.OffsetID, options.Limit)
 	if err != nil {
 		return MessagePage{}, err
 	}
@@ -195,7 +195,7 @@ func (a *Client) DeleteMessages(from any, revoke bool, ids ...int32) (ActionResu
 		return ActionResult{}, err
 	}
 	defer cancel()
-	result, err := a.DeleteMessagesContext(ctx, peer, ids, revoke)
+	result, err := a.deleteMessagesContext(ctx, peer, ids, revoke)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -215,11 +215,11 @@ func (a *Client) ForwardMessages(from, to any, ids ...int32) (ActionResult, erro
 		return ActionResult{}, err
 	}
 	defer cancel()
-	destination, err := a.ResolvePeerContext(ctx, unwrapTarget(to))
+	destination, err := a.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
 		return ActionResult{}, err
 	}
-	updates, err := a.ForwardMessagesContext(ctx, source, destination, ids, nil)
+	updates, err := a.forwardMessagesContext(ctx, source, destination, ids, nil)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -233,7 +233,7 @@ func (a *Client) ReadHistory(from any, messageID int32) error {
 		return err
 	}
 	defer cancel()
-	return a.ReadChatHistory(ctx, peer, messageID)
+	return a.readChatHistory(ctx, peer, messageID)
 }
 
 // SendLocation sends a point to a target.
@@ -247,7 +247,7 @@ func (a *Client) SendLocation(to any, latitude, longitude float64, options ...Me
 	if err != nil {
 		return ActionResult{}, err
 	}
-	updates, err := a.SendLocationContext(ctx, peer, latitude, longitude, low)
+	updates, err := a.sendLocationContext(ctx, peer, latitude, longitude, low)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -265,7 +265,7 @@ func (a *Client) SendContact(to any, phone, firstName, lastName string, options 
 	if err != nil {
 		return ActionResult{}, err
 	}
-	updates, err := a.SendContactContext(ctx, peer, phone, firstName, lastName, "", low)
+	updates, err := a.sendContactContext(ctx, peer, phone, firstName, lastName, "", low)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -286,7 +286,7 @@ func (a *Client) SendDice(to any, emoji ...string) (ActionResult, error) {
 	if len(emoji) == 1 {
 		face = emoji[0]
 	}
-	updates, err := a.SendDiceContext(ctx, peer, face, nil)
+	updates, err := a.sendDiceContext(ctx, peer, face, nil)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -300,7 +300,7 @@ func (a *Client) JoinChat(to any) (ActionResult, error) {
 		return ActionResult{}, err
 	}
 	defer cancel()
-	updates, err := a.JoinChatContext(ctx, peer)
+	updates, err := a.joinChatContext(ctx, peer)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -314,7 +314,7 @@ func (a *Client) LeaveChat(from any) (ActionResult, error) {
 		return ActionResult{}, err
 	}
 	defer cancel()
-	updates, err := a.LeaveChatContext(ctx, peer)
+	updates, err := a.leaveChatContext(ctx, peer)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -328,7 +328,7 @@ func (a *Client) GetChat(from any) (ChatDetails, error) {
 		return ChatDetails{}, err
 	}
 	defer cancel()
-	result, err := a.GetChatContext(ctx, peer)
+	result, err := a.getChatContext(ctx, peer)
 	if err != nil {
 		return ChatDetails{}, err
 	}
@@ -342,7 +342,7 @@ func (a *Client) GetChatMemberCount(from any) (int32, error) {
 		return 0, err
 	}
 	defer cancel()
-	return a.GetChatMemberCountContext(ctx, peer)
+	return a.getChatMemberCountContext(ctx, peer)
 }
 
 // SendPhoto sends photo bytes to a target. Size and name describe the reader.
@@ -406,7 +406,7 @@ func (a *Client) SetReaction(to any, id int32, reactions ...schema.TReaction) (A
 		return ActionResult{}, err
 	}
 	defer cancel()
-	updates, err := a.SetReactionContext(ctx, peer, id, reactions, false)
+	updates, err := a.setReactionContext(ctx, peer, id, reactions, false)
 	if err != nil {
 		return ActionResult{}, err
 	}
@@ -420,7 +420,7 @@ func (a *Client) GetChatMembers(from any, offset, limit int32) ([]ChatMember, er
 		return nil, err
 	}
 	defer cancel()
-	result, err := a.GetChatMembersContext(ctx, peer, &schema.CChannelParticipantsRecent{}, offset, limit)
+	result, err := a.getChatMembersContext(ctx, peer, &schema.CChannelParticipantsRecent{}, offset, limit)
 	if err != nil {
 		return nil, err
 	}

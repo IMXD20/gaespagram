@@ -28,7 +28,7 @@ func (c *Client) SendPhotoFile(to any, path, caption string, options ...MessageO
 
 // SendPhotoFileContext sends a local photo with caller-controlled cancellation.
 func (c *Client) SendPhotoFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
-	peer, err := c.ResolvePeerContext(ctx, unwrapTarget(to))
+	peer, err := c.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +67,7 @@ func (c *Client) SendDocumentFile(to any, path, caption string, options ...Messa
 
 // SendDocumentFileContext sends a local document with caller-controlled cancellation.
 func (c *Client) SendDocumentFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
-	peer, err := c.ResolvePeerContext(ctx, unwrapTarget(to))
+	peer, err := c.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
 		return nil, err
 	}

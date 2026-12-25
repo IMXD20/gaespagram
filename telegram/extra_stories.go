@@ -11,7 +11,7 @@ import (
 )
 
 // GetChatArchivedStoriesContext retrieves one page of archived stories for a peer.
-func (c *Client) GetChatArchivedStoriesContext(ctx context.Context, peer schema.TInputPeer, offsetID, limit int32) (schema.TStoriesStories, error) {
+func (c *Client) getChatArchivedStoriesContext(ctx context.Context, peer schema.TInputPeer, offsetID, limit int32) (schema.TStoriesStories, error) {
 	if peer == nil || offsetID < 0 || limit <= 0 {
 		return nil, errors.New("telegram: invalid archived stories query")
 	}
@@ -27,7 +27,7 @@ func (c *Client) GetChatArchivedStoriesContext(ctx context.Context, peer schema.
 }
 
 // ForwardStoryContext republishes prepared media with a reference to a source story.
-func (c *Client) ForwardStoryContext(ctx context.Context, to, from schema.TInputPeer, storyID int32, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
+func (c *Client) forwardStoryContext(ctx context.Context, to, from schema.TInputPeer, storyID int32, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
 	if to == nil || from == nil || storyID <= 0 || media == nil || len(options.Privacy) == 0 {
 		return nil, errors.New("telegram: destination, source, story ID, media and privacy rules are required")
 	}

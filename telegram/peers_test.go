@@ -32,7 +32,7 @@ func TestResolveUsername(t *testing.T) {
 				return nil, errors.New("unexpected request")
 			}
 			c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-			got, err := c.ResolveUsernameContext(context.Background(), " @example ")
+			got, err := c.resolveUsernameContext(context.Background(), " @example ")
 			if tc.want == nil {
 				if err == nil {
 					t.Fatal("expected missing hash error")
@@ -57,17 +57,17 @@ func TestResolvePeerCacheAndAccountEpoch(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
-	if _, err := c.ResolvePeerContext(ctx, int64(-1000000000042)); !errors.Is(err, ErrPeerNotCached) {
+	if _, err := c.resolvePeerContext(ctx, int64(-1000000000042)); !errors.Is(err, ErrPeerNotCached) {
 		t.Fatalf("unknown peer: %v", err)
 	}
-	if _, err := c.ResolvePeerContext(ctx, "@example"); err != nil {
+	if _, err := c.resolvePeerContext(ctx, "@example"); err != nil {
 		t.Fatal(err)
 	}
-	peer, err := c.ResolvePeerContext(ctx, int64(-1000000000042))
+	peer, err := c.resolvePeerContext(ctx, int64(-1000000000042))
 	if err != nil || !reflect.DeepEqual(peer, &schema.CInputPeerChannel{ChannelId: 42, AccessHash: hash}) {
 		t.Fatalf("cached peer: %#v %v", peer, err)
 	}
-	group, err := c.ResolvePeerContext(ctx, -9)
+	group, err := c.resolvePeerContext(ctx, -9)
 	if err != nil || !reflect.DeepEqual(group, &schema.CInputPeerChat{ChatId: 9}) {
 		t.Fatalf("group: %#v %v", group, err)
 	}
@@ -77,7 +77,7 @@ func TestResolvePeerCacheAndAccountEpoch(t *testing.T) {
 	c.peerHashes = nil
 	c.mu.Unlock()
 	c.rememberPeer(oldEpoch, peerKey{id: 7}, 55)
-	if _, err = c.ResolvePeerContext(ctx, int64(7)); !errors.Is(err, ErrPeerNotCached) {
+	if _, err = c.resolvePeerContext(ctx, int64(7)); !errors.Is(err, ErrPeerNotCached) {
 		t.Fatal("previous account data entered cache")
 	}
 }

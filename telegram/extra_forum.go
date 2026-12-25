@@ -8,7 +8,7 @@ import (
 )
 
 // AddPollOption adds an answer to a poll message.
-func (c *Client) AddPollOption(ctx context.Context, peer schema.TInputPeer, messageID int32, text string, media schema.TInputMedia) (schema.TUpdates, error) {
+func (c *Client) addPollOption(ctx context.Context, peer schema.TInputPeer, messageID int32, text string, media schema.TInputMedia) (schema.TUpdates, error) {
 	if peer == nil || messageID <= 0 || text == "" {
 		return nil, errors.New("telegram: peer, positive message ID and poll option text are required")
 	}
@@ -20,7 +20,7 @@ func (c *Client) AddPollOption(ctx context.Context, peer schema.TInputPeer, mess
 }
 
 // DeletePollOption removes an answer from a poll message by its opaque option bytes.
-func (c *Client) DeletePollOption(ctx context.Context, peer schema.TInputPeer, messageID int32, option []byte) (schema.TUpdates, error) {
+func (c *Client) deletePollOption(ctx context.Context, peer schema.TInputPeer, messageID int32, option []byte) (schema.TUpdates, error) {
 	if peer == nil || messageID <= 0 || len(option) == 0 {
 		return nil, errors.New("telegram: peer, positive message ID and poll option are required")
 	}
@@ -28,12 +28,12 @@ func (c *Client) DeletePollOption(ctx context.Context, peer schema.TInputPeer, m
 }
 
 // RetractVote removes the current account's vote from a poll.
-func (c *Client) RetractVote(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TUpdates, error) {
-	return c.VotePollContext(ctx, peer, messageID, nil)
+func (c *Client) retractVote(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TUpdates, error) {
+	return c.votePollContext(ctx, peer, messageID, nil)
 }
 
 // DeleteMessageReaction clears the current account's reaction from a message.
-func (c *Client) DeleteMessageReaction(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TUpdates, error) {
+func (c *Client) deleteMessageReaction(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TUpdates, error) {
 	if peer == nil || messageID <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}
@@ -41,7 +41,7 @@ func (c *Client) DeleteMessageReaction(ctx context.Context, peer schema.TInputPe
 }
 
 // DeleteParticipantReaction removes all reactions by a participant on one message.
-func (c *Client) DeleteParticipantReaction(ctx context.Context, peer schema.TInputPeer, messageID int32, participant schema.TInputPeer) error {
+func (c *Client) deleteParticipantReaction(ctx context.Context, peer schema.TInputPeer, messageID int32, participant schema.TInputPeer) error {
 	if peer == nil || participant == nil || messageID <= 0 {
 		return errors.New("telegram: peer, participant and positive message ID are required")
 	}
@@ -49,7 +49,7 @@ func (c *Client) DeleteParticipantReaction(ctx context.Context, peer schema.TInp
 }
 
 // DeleteAllMessageReactions removes all reactions by a participant in a peer.
-func (c *Client) DeleteAllMessageReactions(ctx context.Context, peer, participant schema.TInputPeer) error {
+func (c *Client) deleteAllMessageReactions(ctx context.Context, peer, participant schema.TInputPeer) error {
 	if peer == nil || participant == nil {
 		return errors.New("telegram: peer and participant are required")
 	}

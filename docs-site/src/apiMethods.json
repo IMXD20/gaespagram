@@ -3,7 +3,6 @@
     "name": "GetChannels",
     "signature": "func GetChannels(channels ...any) ([]Chat, error)",
     "description": "retrieves channel targets by username, ID, or input peer.",
-    "contextVariant": "func GetChannelsContext(ctx context.Context, channels []schema.TInputChannel) (schema.TMessagesChats, error)",
     "category": "Core & targets",
     "example": "_, err := client.GetChannels(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -11,7 +10,6 @@
     "name": "GetChat",
     "signature": "func GetChat(from any) (ChatDetails, error)",
     "description": "retrieves full information for a target.",
-    "contextVariant": "func GetChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TMessagesChatFull, error)",
     "category": "Core & targets",
     "example": "details, err := client.GetChat(telegram.Username(\"@example\"))\nif err != nil { return err }\nfmt.Println(details.Chat.Title, details.MemberCount)"
   },
@@ -19,7 +17,6 @@
     "name": "GetChatMemberCount",
     "signature": "func GetChatMemberCount(from any) (int32, error)",
     "description": "returns a target's member count.",
-    "contextVariant": "func GetChatMemberCountContext(ctx context.Context, peer schema.TInputPeer) (int32, error)",
     "category": "Core & targets",
     "example": "_, err := client.GetChatMemberCount(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -27,7 +24,6 @@
     "name": "GetChats",
     "signature": "func GetChats(ids ...int64) ([]Chat, error)",
     "description": "retrieves basic groups by Bot API numeric IDs.",
-    "contextVariant": "func GetChatsContext(ctx context.Context, ids []int64) (schema.TMessagesChats, error)",
     "category": "Core & targets",
     "example": "_, err := client.GetChats(123)\nif err != nil {\n    return err\n}"
   },
@@ -35,7 +31,6 @@
     "name": "GetDialogs",
     "signature": "func GetDialogs(options ...DialogPageOptions) ([]Dialog, error)",
     "description": "returns one page with the common page size when omitted.",
-    "contextVariant": "func GetDialogsContext(ctx context.Context, options DialogOptions) (schema.TMessagesDialogs, error)",
     "category": "Core & targets",
     "example": "dialogs, err := client.GetDialogs(telegram.DialogPageOptions{Limit: 50})\nif err != nil { return err }\nfmt.Println(len(dialogs))"
   },
@@ -43,7 +38,6 @@
     "name": "GetFullUser",
     "signature": "func GetFullUser(ref any) (*User, error)",
     "description": "retrieves full profile information by a simple user target.",
-    "contextVariant": "func GetFullUserContext(ctx context.Context, user schema.TInputUser) (schema.TUsersUserFull, error)",
     "category": "Core & targets",
     "example": "_, err := client.GetFullUser(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -51,7 +45,6 @@
     "name": "GetMe",
     "signature": "func GetMe() (*User, error)",
     "description": "returns the current account.",
-    "contextVariant": "func GetMeContext(ctx context.Context) (*schema.CUser, error)",
     "category": "Core & targets",
     "example": "user, err := client.GetMe()\nif err != nil { return err }\nfmt.Println(user.ID, user.FirstName, user.Username)"
   },
@@ -59,7 +52,6 @@
     "name": "GetUser",
     "signature": "func GetUser(ref any) (*User, error)",
     "description": "retrieves a user by username, ID, self, or resolved input peer.",
-    "contextVariant": "",
     "category": "Core & targets",
     "example": "_, err := client.GetUser(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -67,7 +59,6 @@
     "name": "ResolvePeer",
     "signature": "func ResolvePeer(ref any) (Peer, error)",
     "description": "resolves a target without exposing TL peer constructors.",
-    "contextVariant": "func ResolvePeerContext(ctx context.Context, ref any) (schema.TInputPeer, error)",
     "category": "Core & targets",
     "example": "_, err := client.ResolvePeer(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -75,7 +66,6 @@
     "name": "ResolveUsername",
     "signature": "func ResolveUsername(username string) (Peer, error)",
     "description": "resolves a username using the client's default request timeout.",
-    "contextVariant": "func ResolveUsernameContext(ctx context.Context, username string) (schema.TInputPeer, error)",
     "category": "Core & targets",
     "example": "_, err := client.ResolveUsername(\"example\")\nif err != nil {\n    return err\n}"
   },
@@ -83,7 +73,6 @@
     "name": "CheckPassword",
     "signature": "func CheckPassword(password string) (AuthResult, error)",
     "description": "completes sign-in when two-step verification is enabled.",
-    "contextVariant": "func CheckPasswordContext(ctx context.Context, password string) (schema.TAuthAuthorization, error)",
     "category": "Authentication & sessions",
     "example": "_, err := client.CheckPassword(\"value\")\nif err != nil {\n    return err\n}"
   },
@@ -91,7 +80,6 @@
     "name": "GetActiveSessions",
     "signature": "func GetActiveSessions() ([]Session, error)",
     "description": "returns this account's active authorizations.",
-    "contextVariant": "func GetActiveSessionsContext(ctx context.Context) (schema.TAccountAuthorizations, error)",
     "category": "Authentication & sessions",
     "example": "_, err := client.GetActiveSessions()\nif err != nil {\n    return err\n}"
   },
@@ -99,7 +87,6 @@
     "name": "GetPasswordHint",
     "signature": "func GetPasswordHint() (*string, error)",
     "description": "returns the account's two-step verification hint.",
-    "contextVariant": "func GetPasswordHintContext(ctx context.Context) (*string, error)",
     "category": "Authentication & sessions",
     "example": "_, err := client.GetPasswordHint()\nif err != nil {\n    return err\n}"
   },
@@ -107,7 +94,6 @@
     "name": "SendCode",
     "signature": "func SendCode(phone string) (SentCode, error)",
     "description": "starts phone sign-in with default code settings.",
-    "contextVariant": "func SendCodeContext(ctx context.Context, phone string, settings *schema.CCodeSettings) (schema.TAuthSentCode, error)",
     "category": "Authentication & sessions",
     "example": "_, err := client.SendCode(\"+15555550123\")\nif err != nil {\n    return err\n}"
   },
@@ -115,7 +101,6 @@
     "name": "SignIn",
     "signature": "func SignIn(phone, hash, code string) (AuthResult, error)",
     "description": "submits a phone login code.",
-    "contextVariant": "func SignInContext(ctx context.Context, phone, hash, code string) (schema.TAuthAuthorization, error)",
     "category": "Authentication & sessions",
     "example": "auth, err := client.SignIn(\"+15555550123\", phoneCodeHash, code)\nif err != nil { return err }\nfmt.Println(auth.User.ID)"
   },
@@ -123,7 +108,6 @@
     "name": "SignInBot",
     "signature": "func SignInBot(token string) (AuthResult, error)",
     "description": "authorizes using a bot token.",
-    "contextVariant": "func SignInBotContext(ctx context.Context, token string) (schema.TAuthAuthorization, error)",
     "category": "Authentication & sessions",
     "example": "_, err := client.SignInBot(\"123:bot-token\")\nif err != nil {\n    return err\n}"
   },
@@ -131,7 +115,6 @@
     "name": "TerminateAllOtherSessions",
     "signature": "func TerminateAllOtherSessions() error",
     "description": "revokes every authorization except this one.",
-    "contextVariant": "func TerminateAllOtherSessionsContext(ctx context.Context) error",
     "category": "Authentication & sessions",
     "example": "if err := client.TerminateAllOtherSessions(); err != nil {\n    return err\n}"
   },
@@ -139,7 +122,6 @@
     "name": "TerminateSession",
     "signature": "func TerminateSession(hash int64) error",
     "description": "revokes another authorization by its session hash.",
-    "contextVariant": "func TerminateSessionContext(ctx context.Context, hash int64) error",
     "category": "Authentication & sessions",
     "example": "if err := client.TerminateSession(123); err != nil {\n    return err\n}"
   },
@@ -147,7 +129,6 @@
     "name": "DeleteChatHistory",
     "signature": "func DeleteChatHistory(chat any, messageID int32, revoke bool) (ActionResult, error)",
     "description": "clears messages through messageID; zero means all available history.",
-    "contextVariant": "func DeleteChatHistoryContext(ctx context.Context, peer schema.TInputPeer, maxID int32, revoke, justClear bool) (schema.TMessagesAffectedHistory, error)",
     "category": "Messages & history",
     "example": "_, err := client.DeleteChatHistory(telegram.Username(\"@example\"), 42, false)\nif err != nil {\n    return err\n}"
   },
@@ -155,7 +136,6 @@
     "name": "DeleteMessage",
     "signature": "func DeleteMessage(from any, id int32, revoke bool) error",
     "description": "deletes one message from a target.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "if err := client.DeleteMessage(telegram.Username(\"@example\"), 42, false); err != nil {\n    return err\n}"
   },
@@ -163,7 +143,6 @@
     "name": "DeleteMessages",
     "signature": "func DeleteMessages(from any, revoke bool, ids ...int32) (ActionResult, error)",
     "description": "deletes messages from a target.",
-    "contextVariant": "func DeleteMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, revoke bool) (schema.TMessagesAffectedMessages, error)",
     "category": "Messages & history",
     "example": "_, err := client.DeleteMessages(telegram.Username(\"@example\"), false, 42)\nif err != nil {\n    return err\n}"
   },
@@ -171,7 +150,6 @@
     "name": "EditMessageText",
     "signature": "func EditMessageText(to any, id int32, text string) (ActionResult, error)",
     "description": "edits a message using a simple target reference.",
-    "contextVariant": "func EditMessageTextContext(ctx context.Context, peer schema.TInputPeer, id int32, text string) (schema.TUpdates, error)",
     "category": "Messages & history",
     "example": "_, err := client.EditMessageText(telegram.Username(\"@example\"), 42, \"Hello\")\nif err != nil {\n    return err\n}"
   },
@@ -179,7 +157,6 @@
     "name": "EditText",
     "signature": "func EditText(to any, id int32, text string) error",
     "description": "edits a message when the caller does not need the raw update result.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "if err := client.EditText(telegram.Username(\"@example\"), 42, \"Hello\"); err != nil {\n    return err\n}"
   },
@@ -187,7 +164,6 @@
     "name": "ForwardMessages",
     "signature": "func ForwardMessages(from, to any, ids ...int32) (ActionResult, error)",
     "description": "forwards messages between simple target references.",
-    "contextVariant": "func ForwardMessagesContext(ctx context.Context, from, to schema.TInputPeer, ids []int32, options *ForwardOptions) (schema.TUpdates, error)",
     "category": "Messages & history",
     "example": "_, err := client.ForwardMessages(telegram.Username(\"@source\"), telegram.Username(\"@destination\"), 42)\nif err != nil { return err }"
   },
@@ -195,7 +171,6 @@
     "name": "GetHistory",
     "signature": "func GetHistory(from any, options HistoryOptions) (MessagePage, error)",
     "description": "fetches one message history page.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "page, err := client.GetHistory(telegram.Username(\"@example\"), telegram.HistoryOptions{Limit: 50})\nif err != nil { return err }\nfor _, message := range page.Items { fmt.Println(message.ID, message.Text) }"
   },
@@ -203,7 +178,6 @@
     "name": "GetHistorySummaries",
     "signature": "func GetHistorySummaries(from any, options HistoryOptions) ([]MessageSummary, error)",
     "description": "returns plain message IDs, dates, text and direction.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "_, err := client.GetHistorySummaries(telegram.Username(\"@example\"), telegram.HistoryOptions{Limit: 50})\nif err != nil {\n    return err\n}"
   },
@@ -211,7 +185,6 @@
     "name": "GetMessages",
     "signature": "func GetMessages(from any, ids ...int32) (MessagePage, error)",
     "description": "fetches messages by ID from a target.",
-    "contextVariant": "func GetMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TMessagesMessages, error)",
     "category": "Messages & history",
     "example": "page, err := client.GetMessages(telegram.Username(\"@example\"), 42)\nif err != nil { return err }\nfor _, message := range page.Items { fmt.Println(message.ID, message.Text) }"
   },
@@ -219,7 +192,6 @@
     "name": "PinMessage",
     "signature": "func PinMessage(chat any, messageID int32, silent ...bool) (*ActionResult, error)",
     "description": "pins a message in a target.",
-    "contextVariant": "func PinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32, silent bool) (schema.TUpdates, error)",
     "category": "Messages & history",
     "example": "_, err := client.PinMessage(telegram.Username(\"@example\"), 42, false)\nif err != nil {\n    return err\n}"
   },
@@ -227,7 +199,6 @@
     "name": "ReadHistory",
     "signature": "func ReadHistory(from any, messageID int32) error",
     "description": "marks a target's history as read through messageID.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "if err := client.ReadHistory(telegram.Username(\"@example\"), 42); err != nil {\n    return err\n}"
   },
@@ -235,7 +206,6 @@
     "name": "SendChatAction",
     "signature": "func SendChatAction(chat any, action ChatAction) error",
     "description": "sends a simple chat action such as ActionTyping.",
-    "contextVariant": "func SendChatActionContext(ctx context.Context, peer schema.TInputPeer, action schema.TSendMessageAction, topicID *int32) error",
     "category": "Messages & history",
     "example": "if err := client.SendChatAction(telegram.Username(\"@example\"), telegram.ActionTyping); err != nil { return err }"
   },
@@ -243,7 +213,6 @@
     "name": "SendMessage",
     "signature": "func SendMessage(to any, text string, options ...MessageOptions) (MessageResult, error)",
     "description": "sends text to a username, numeric ID, or resolved input peer.",
-    "contextVariant": "func SendMessageContext(ctx context.Context, peer schema.TInputPeer, text string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Messages & history",
     "example": "_, err := client.SendMessage(telegram.Username(\"@example\"), \"Hello\", telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -251,7 +220,6 @@
     "name": "SendText",
     "signature": "func SendText(to any, text string, options ...MessageOptions) error",
     "description": "sends text when the caller does not need Telegram's raw update result.",
-    "contextVariant": "",
     "category": "Messages & history",
     "example": "if err := client.SendText(telegram.Username(\"@example\"), \"Hello\", telegram.MessageOptions{}); err != nil {\n    return err\n}"
   },
@@ -259,7 +227,6 @@
     "name": "UnpinMessage",
     "signature": "func UnpinMessage(chat any, messageID int32) (*ActionResult, error)",
     "description": "unpins a message in a target.",
-    "contextVariant": "func UnpinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32) (schema.TUpdates, error)",
     "category": "Messages & history",
     "example": "_, err := client.UnpinMessage(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
   },
@@ -267,7 +234,6 @@
     "name": "ViewMessages",
     "signature": "func ViewMessages(chat any, increment bool, ids ...int32) ([]MessageView, error)",
     "description": "retrieves message view counts and can mark the messages viewed.",
-    "contextVariant": "func ViewMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, increment bool) (schema.TMessagesMessageViews, error)",
     "category": "Messages & history",
     "example": "_, err := client.ViewMessages(telegram.Username(\"@example\"), false, 42)\nif err != nil {\n    return err\n}"
   },
@@ -275,7 +241,6 @@
     "name": "SendAudio",
     "signature": "func SendAudio(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error)",
     "description": "sends audio bytes to a target.",
-    "contextVariant": "func SendAudioContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendAudio(telegram.Username(\"@example\"), reader, 123, \"voice.ogg\", \"audio/ogg\", \"Caption\", telegram.AudioOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -283,7 +248,6 @@
     "name": "SendDocument",
     "signature": "func SendDocument(to any, source io.Reader, size int64, name, mimeType, caption string, options ...MessageOptions) (ActionResult, error)",
     "description": "sends a document to a target.",
-    "contextVariant": "func SendDocumentContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendDocument(telegram.Username(\"@example\"), reader, 123, \"notes.txt\", \"text/plain\", \"Caption\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -291,7 +255,6 @@
     "name": "SendDocumentFile",
     "signature": "func SendDocumentFile(to any, path, caption string, options ...MessageOptions) (MessageResult, error)",
     "description": "uploads a local document and infers MIME type from extension.",
-    "contextVariant": "func SendDocumentFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendDocumentFile(telegram.Username(\"@example\"), \"./archive.zip\", \"Archive\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -299,7 +262,6 @@
     "name": "SendMediaGroup",
     "signature": "func SendMediaGroup(to any, items []AlbumItem, options ...MessageOptions) (ActionResult, error)",
     "description": "sends a media album to a target.",
-    "contextVariant": "func SendMediaGroupContext(ctx context.Context, peer schema.TInputPeer, items []AlbumItem, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendMediaGroup(telegram.Username(\"@example\"), items, telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -307,7 +269,6 @@
     "name": "SendPhoto",
     "signature": "func SendPhoto(to any, source io.Reader, size int64, name, caption string, options ...MessageOptions) (ActionResult, error)",
     "description": "sends photo bytes to a target. Size and name describe the reader.",
-    "contextVariant": "func SendPhotoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, caption string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendPhoto(telegram.Username(\"@example\"), reader, 123, \"photo.jpg\", \"Caption\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -315,7 +276,6 @@
     "name": "SendPhotoFile",
     "signature": "func SendPhotoFile(to any, path, caption string, options ...MessageOptions) (MessageResult, error)",
     "description": "uploads a local file as a photo without requiring the caller to provide a context, byte count, or upload name.",
-    "contextVariant": "func SendPhotoFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendPhotoFile(telegram.Username(\"@example\"), \"./photo.jpg\", \"Caption\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -323,7 +283,6 @@
     "name": "SendSticker",
     "signature": "func SendSticker(to any, sticker schema.TInputDocument, options ...MessageOptions) (*ActionResult, error)",
     "description": "sends a sticker document to a target.",
-    "contextVariant": "func SendStickerContext(ctx context.Context, peer schema.TInputPeer, sticker schema.TInputDocument, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendSticker(telegram.Username(\"@example\"), sticker, telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -331,7 +290,6 @@
     "name": "SendVideo",
     "signature": "func SendVideo(to any, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options ...MessageOptions) (*ActionResult, error)",
     "description": "sends video bytes to a target. Bind a context for larger uploads.",
-    "contextVariant": "func SendVideoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendVideo(telegram.Username(\"@example\"), reader, 123, \"clip.mp4\", \"video/mp4\", \"Caption\", telegram.VideoOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -339,7 +297,6 @@
     "name": "SendVoice",
     "signature": "func SendVoice(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error)",
     "description": "sends voice-message bytes to a target.",
-    "contextVariant": "func SendVoiceContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Media & file transfer",
     "example": "_, err := client.SendVoice(telegram.Username(\"@example\"), reader, 123, \"voice.ogg\", \"audio/ogg\", \"Caption\", telegram.AudioOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -347,7 +304,6 @@
     "name": "SetProfilePhotoFile",
     "signature": "func SetProfilePhotoFile(path string) (Photo, error)",
     "description": "uploads and sets a profile photo from a local file.",
-    "contextVariant": "",
     "category": "Media & file transfer",
     "example": "_, err := client.SetProfilePhotoFile(\"./file.jpg\")\nif err != nil {\n    return err\n}"
   },
@@ -355,7 +311,6 @@
     "name": "ArchiveChats",
     "signature": "func ArchiveChats(chats ...any) (*ActionResult, error)",
     "description": "moves targets into Telegram's archive folder.",
-    "contextVariant": "func ArchiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.ArchiveChats(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -363,7 +318,6 @@
     "name": "CreateChannel",
     "signature": "func CreateChannel(title, about string) (*ActionResult, error)",
     "description": "creates a broadcast channel.",
-    "contextVariant": "func CreateChannelContext(ctx context.Context, title, about string) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.CreateChannel(\"Updates\", \"Channel description\")\nif err != nil { return err }"
   },
@@ -371,7 +325,6 @@
     "name": "CreateGroup",
     "signature": "func CreateGroup(title string, members ...any) ([]User, error)",
     "description": "creates a basic group from user targets.",
-    "contextVariant": "func CreateGroupContext(ctx context.Context, title string, users []schema.TInputUser) (schema.TMessagesInvitedUsers, error)",
     "category": "Chats & groups",
     "example": "_, err := client.CreateGroup(\"Example\", telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -379,7 +332,6 @@
     "name": "CreateSupergroup",
     "signature": "func CreateSupergroup(title, about string, forum bool) (*ActionResult, error)",
     "description": "creates a supergroup, optionally with forum support.",
-    "contextVariant": "func CreateSupergroupContext(ctx context.Context, title, about string, forum bool) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.CreateSupergroup(\"Community\", \"Group description\", false)\nif err != nil { return err }"
   },
@@ -387,7 +339,6 @@
     "name": "DeleteChat",
     "signature": "func DeleteChat(chat any) error",
     "description": "deletes a group, supergroup, or channel.",
-    "contextVariant": "func DeleteChatContext(ctx context.Context, peer schema.TInputPeer) error",
     "category": "Chats & groups",
     "example": "if err := client.DeleteChat(telegram.Username(\"@example\")); err != nil {\n    return err\n}"
   },
@@ -395,7 +346,6 @@
     "name": "JoinChat",
     "signature": "func JoinChat(to any) (ActionResult, error)",
     "description": "joins a public channel or supergroup target.",
-    "contextVariant": "func JoinChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.JoinChat(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -403,7 +353,6 @@
     "name": "LeaveChat",
     "signature": "func LeaveChat(from any) (ActionResult, error)",
     "description": "leaves a group, supergroup, or channel target.",
-    "contextVariant": "func LeaveChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.LeaveChat(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -411,7 +360,6 @@
     "name": "MarkChatUnread",
     "signature": "func MarkChatUnread(chat any, unread bool) error",
     "description": "marks a target as unread or clears its unread marker.",
-    "contextVariant": "func MarkChatUnreadContext(ctx context.Context, peer schema.TInputPeer, unread bool) error",
     "category": "Chats & groups",
     "example": "if err := client.MarkChatUnread(telegram.Username(\"@example\"), false); err != nil {\n    return err\n}"
   },
@@ -419,7 +367,6 @@
     "name": "PinChat",
     "signature": "func PinChat(chat any, pinned bool) error",
     "description": "pins or unpins a dialog.",
-    "contextVariant": "func PinChatContext(ctx context.Context, peer schema.TInputPeer, pinned bool) error",
     "category": "Chats & groups",
     "example": "if err := client.PinChat(telegram.Username(\"@example\"), false); err != nil {\n    return err\n}"
   },
@@ -427,7 +374,6 @@
     "name": "SetAllChatJoinRequests",
     "signature": "func SetAllChatJoinRequests(chat any, approve bool, inviteLink ...string) (*ActionResult, error)",
     "description": "approves or declines all pending requests.",
-    "contextVariant": "func SetAllChatJoinRequestsContext(ctx context.Context, peer schema.TInputPeer, link *string, approve bool) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.SetAllChatJoinRequests(telegram.Username(\"@example\"), false, \"value\")\nif err != nil {\n    return err\n}"
   },
@@ -435,7 +381,6 @@
     "name": "SetChatDescription",
     "signature": "func SetChatDescription(chat any, about string) error",
     "description": "changes a group's or channel's description.",
-    "contextVariant": "func SetChatDescriptionContext(ctx context.Context, peer schema.TInputPeer, about string) error",
     "category": "Chats & groups",
     "example": "if err := client.SetChatDescription(telegram.Username(\"@example\"), \"About\"); err != nil {\n    return err\n}"
   },
@@ -443,7 +388,6 @@
     "name": "SetChatPermissions",
     "signature": "func SetChatPermissions(chat any, restrictions ChatRestrictions) (*ActionResult, error)",
     "description": "sets default restrictions for a chat.",
-    "contextVariant": "func SetChatPermissionsContext(ctx context.Context, peer schema.TInputPeer, rights schema.TChatBannedRights) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.SetChatPermissions(telegram.Username(\"@example\"), telegram.ChatRestrictions{})\nif err != nil {\n    return err\n}"
   },
@@ -451,7 +395,6 @@
     "name": "SetChatTitle",
     "signature": "func SetChatTitle(chat any, title string) (*ActionResult, error)",
     "description": "changes a group's or channel's title.",
-    "contextVariant": "func SetChatTitleContext(ctx context.Context, peer schema.TInputPeer, title string) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.SetChatTitle(telegram.Username(\"@example\"), \"Example\")\nif err != nil {\n    return err\n}"
   },
@@ -459,7 +402,6 @@
     "name": "SetChatUsername",
     "signature": "func SetChatUsername(chat any, username string) error",
     "description": "changes a channel or supergroup username.",
-    "contextVariant": "func SetChatUsernameContext(ctx context.Context, peer schema.TInputPeer, username string) error",
     "category": "Chats & groups",
     "example": "if err := client.SetChatUsername(telegram.Username(\"@example\"), \"example\"); err != nil {\n    return err\n}"
   },
@@ -467,7 +409,6 @@
     "name": "SetSlowMode",
     "signature": "func SetSlowMode(chat any, seconds int32) (*ActionResult, error)",
     "description": "sets the minimum seconds between messages in a group.",
-    "contextVariant": "func SetSlowModeContext(ctx context.Context, peer schema.TInputPeer, seconds int32) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.SetSlowMode(telegram.Username(\"@example\"), 0)\nif err != nil {\n    return err\n}"
   },
@@ -475,7 +416,6 @@
     "name": "UnarchiveChats",
     "signature": "func UnarchiveChats(chats ...any) (*ActionResult, error)",
     "description": "moves targets out of Telegram's archive folder.",
-    "contextVariant": "func UnarchiveChatsContext(ctx context.Context, peers []schema.TInputPeer) (schema.TUpdates, error)",
     "category": "Chats & groups",
     "example": "_, err := client.UnarchiveChats(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -483,7 +423,6 @@
     "name": "AddChatMembers",
     "signature": "func AddChatMembers(chat any, members ...any) ([]ActionResult, error)",
     "description": "adds users named by usernames, IDs, or resolved peers.",
-    "contextVariant": "func AddChatMembersContext(ctx context.Context, peer schema.TInputPeer, users []schema.TInputUser) ([]schema.TMessagesInvitedUsers, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.AddChatMembers(telegram.Username(\"@example\"), telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -491,7 +430,6 @@
     "name": "BanChatMember",
     "signature": "func BanChatMember(chat, member any, untilDate int32) (*ActionResult, error)",
     "description": "bans a user named by username, ID, or resolved peer.",
-    "contextVariant": "func BanChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, untilDate int32) (schema.TUpdates, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.BanChatMember(telegram.Username(\"@example\"), telegram.Username(\"@member\"), 0)\nif err != nil { return err }"
   },
@@ -499,7 +437,6 @@
     "name": "GetChatMember",
     "signature": "func GetChatMember(chat, member any) (*ChatMember, error)",
     "description": "retrieves one participant using simple target references.",
-    "contextVariant": "func GetChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TChannelsChannelParticipant, error)",
     "category": "Membership & moderation",
     "example": "member, err := client.GetChatMember(telegram.Username(\"@example\"), telegram.Username(\"@member\"))\nif err != nil { return err }\nfmt.Println(member.User.Username, member.Role)"
   },
@@ -507,7 +444,6 @@
     "name": "GetChatMembers",
     "signature": "func GetChatMembers(from any, offset, limit int32) ([]ChatMember, error)",
     "description": "returns one page of members without a schema filter requirement.",
-    "contextVariant": "func GetChatMembersContext(ctx context.Context, peer schema.TInputPeer, filter schema.TChannelParticipantsFilter, offset, limit int32) (schema.TChannelsChannelParticipants, error)",
     "category": "Membership & moderation",
     "example": "members, err := client.GetChatMembers(telegram.Username(\"@example\"), 0, 50)\nif err != nil { return err }\nfmt.Println(len(members))"
   },
@@ -515,7 +451,6 @@
     "name": "PromoteChatMember",
     "signature": "func PromoteChatMember(chat, member any, permissions AdminPermissions, rank ...string) (*ActionResult, error)",
     "description": "promotes a user target with plain permission flags.",
-    "contextVariant": "func PromoteChatMemberContext(ctx context.Context, peer schema.TInputPeer, user schema.TInputUser, rights schema.TChatAdminRights, rank *string) (schema.TUpdates, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.PromoteChatMember(telegram.Username(\"@example\"), telegram.Username(\"@member\"), telegram.AdminPermissions{}, \"Moderator\")\nif err != nil { return err }"
   },
@@ -523,7 +458,6 @@
     "name": "RestrictChatMember",
     "signature": "func RestrictChatMember(chat, member any, restrictions ChatRestrictions) (*ActionResult, error)",
     "description": "applies restrictions to one member.",
-    "contextVariant": "func RestrictChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer, rights *schema.CChatBannedRights) (schema.TUpdates, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.RestrictChatMember(telegram.Username(\"@example\"), telegram.Username(\"@member\"), telegram.ChatRestrictions{})\nif err != nil { return err }"
   },
@@ -531,7 +465,6 @@
     "name": "SetChatJoinRequest",
     "signature": "func SetChatJoinRequest(chat, member any, approve bool) (*ActionResult, error)",
     "description": "approves or declines a request from a simple user target.",
-    "contextVariant": "func SetChatJoinRequestContext(ctx context.Context, peer schema.TInputPeer, user schema.TInputUser, approve bool) (schema.TUpdates, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.SetChatJoinRequest(telegram.Username(\"@example\"), telegram.Username(\"@member\"), true)\nif err != nil { return err }"
   },
@@ -539,7 +472,6 @@
     "name": "UnbanChatMember",
     "signature": "func UnbanChatMember(chat, member any) (*ActionResult, error)",
     "description": "lifts a ban from a user target.",
-    "contextVariant": "func UnbanChatMemberContext(ctx context.Context, peer, participant schema.TInputPeer) (schema.TUpdates, error)",
     "category": "Membership & moderation",
     "example": "_, err := client.UnbanChatMember(telegram.Username(\"@member\"))\nif err != nil {\n    return err\n}"
   },
@@ -547,7 +479,6 @@
     "name": "CreateChatInviteLink",
     "signature": "func CreateChatInviteLink(chat any, options ...InviteOptions) (InviteLink, error)",
     "description": "creates an invite link with value options.",
-    "contextVariant": "func CreateChatInviteLinkContext(ctx context.Context, peer schema.TInputPeer, options InviteOptions) (schema.TExportedChatInvite, error)",
     "category": "Invites",
     "example": "_, err := client.CreateChatInviteLink(telegram.Username(\"@example\"), telegram.InviteOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -555,7 +486,6 @@
     "name": "CreateInviteLink",
     "signature": "func CreateInviteLink(chat any, settings ...InviteSettings) (InviteLink, error)",
     "description": "creates an invite without exposing optional TL pointers.",
-    "contextVariant": "",
     "category": "Invites",
     "example": "_, err := client.CreateInviteLink(telegram.Username(\"@example\"), telegram.InviteSettings{})\nif err != nil {\n    return err\n}"
   },
@@ -563,7 +493,6 @@
     "name": "DeleteChatInviteLink",
     "signature": "func DeleteChatInviteLink(chat any, link string) error",
     "description": "deletes a revoked invite link.",
-    "contextVariant": "func DeleteChatInviteLinkContext(ctx context.Context, peer schema.TInputPeer, link string) error",
     "category": "Invites",
     "example": "if err := client.DeleteChatInviteLink(telegram.Username(\"@example\"), \"value\"); err != nil {\n    return err\n}"
   },
@@ -571,7 +500,6 @@
     "name": "GetChatInviteLink",
     "signature": "func GetChatInviteLink(chat any, link string) (InviteLink, error)",
     "description": "retrieves an existing exported invite link.",
-    "contextVariant": "func GetChatInviteLinkContext(ctx context.Context, peer schema.TInputPeer, link string) (schema.TMessagesExportedChatInvite, error)",
     "category": "Invites",
     "example": "_, err := client.GetChatInviteLink(telegram.Username(\"@example\"), \"value\")\nif err != nil {\n    return err\n}"
   },
@@ -579,7 +507,6 @@
     "name": "JoinChatByInvite",
     "signature": "func JoinChatByInvite(invite string) (*ActionResult, error)",
     "description": "joins using a hash or a full private invite URL.",
-    "contextVariant": "func JoinChatByInviteContext(ctx context.Context, hash string) (schema.TUpdates, error)",
     "category": "Invites",
     "example": "_, err := client.JoinChatByInvite(\"invite-hash\")\nif err != nil {\n    return err\n}"
   },
@@ -587,7 +514,6 @@
     "name": "AddContact",
     "signature": "func AddContact(user any, firstName, lastName, phone string, sharePhone bool) (*ActionResult, error)",
     "description": "adds an existing Telegram user to the contact list.",
-    "contextVariant": "func AddContactContext(ctx context.Context, user schema.TInputUser, firstName, lastName, phone string, sharePhone bool) (schema.TUpdates, error)",
     "category": "Contacts & profiles",
     "example": "_, err := client.AddContact(telegram.Username(\"@member\"), \"Ada\", \"Lovelace\", \"+15555550123\", false)\nif err != nil { return err }"
   },
@@ -595,7 +521,6 @@
     "name": "BlockUser",
     "signature": "func BlockUser(user any) error",
     "description": "blocks a user target.",
-    "contextVariant": "func BlockUserContext(ctx context.Context, peer schema.TInputPeer) error",
     "category": "Contacts & profiles",
     "example": "if err := client.BlockUser(telegram.Username(\"@member\")); err != nil {\n    return err\n}"
   },
@@ -603,7 +528,6 @@
     "name": "ClearBirthdate",
     "signature": "func ClearBirthdate() error",
     "description": "removes the current account's birthday.",
-    "contextVariant": "",
     "category": "Contacts & profiles",
     "example": "if err := client.ClearBirthdate(); err != nil {\n    return err\n}"
   },
@@ -611,7 +535,6 @@
     "name": "DeleteContacts",
     "signature": "func DeleteContacts(users ...any) (*ActionResult, error)",
     "description": "removes selected user targets from the contact list.",
-    "contextVariant": "func DeleteContactsContext(ctx context.Context, users []schema.TInputUser) (schema.TUpdates, error)",
     "category": "Contacts & profiles",
     "example": "_, err := client.DeleteContacts(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -619,7 +542,6 @@
     "name": "GetChatPhotos",
     "signature": "func GetChatPhotos(user any, offset int32, maxID int64, limit int32) ([]Photo, error)",
     "description": "returns one page of profile photos for a user target.",
-    "contextVariant": "func GetChatPhotosContext(ctx context.Context, user schema.TInputUser, offset int32, maxID int64, limit int32) (schema.TPhotosPhotos, error)",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetChatPhotos(telegram.Username(\"@member\"), 0, 123, 50)\nif err != nil {\n    return err\n}"
   },
@@ -627,7 +549,6 @@
     "name": "GetCommonChats",
     "signature": "func GetCommonChats(user any, limit ...int32) ([]Chat, error)",
     "description": "lists shared groups and channels for a user target.",
-    "contextVariant": "",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetCommonChats(telegram.Username(\"@member\"), 50)\nif err != nil {\n    return err\n}"
   },
@@ -635,7 +556,6 @@
     "name": "GetContacts",
     "signature": "func GetContacts(hash ...int64) ([]User, error)",
     "description": "returns the account's current contact list.",
-    "contextVariant": "func GetContactsContext(ctx context.Context, hash int64) (schema.TContactsContacts, error)",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetContacts(123)\nif err != nil {\n    return err\n}"
   },
@@ -643,7 +563,6 @@
     "name": "SetBirthdate",
     "signature": "func SetBirthdate(day, month int32, year ...int32) error",
     "description": "sets a birthday. Omit year for a birthday without a year.",
-    "contextVariant": "func SetBirthdateContext(ctx context.Context, birthday schema.TBirthday) error",
     "category": "Contacts & profiles",
     "example": "if err := client.SetBirthdate(1, 1, 2000); err != nil { return err }"
   },
@@ -651,7 +570,6 @@
     "name": "SetProfile",
     "signature": "func SetProfile(firstName, lastName, about string) (*User, error)",
     "description": "updates all three account profile text fields.",
-    "contextVariant": "",
     "category": "Contacts & profiles",
     "example": "user, err := client.SetProfile(\"Ada\", \"Lovelace\", \"Mathematician\")\nif err != nil { return err }\nfmt.Println(user.FirstName, user.LastName)"
   },
@@ -659,7 +577,6 @@
     "name": "SetUsername",
     "signature": "func SetUsername(username string) (*User, error)",
     "description": "changes the current account's username.",
-    "contextVariant": "func SetUsernameContext(ctx context.Context, username string) (schema.TUser, error)",
     "category": "Contacts & profiles",
     "example": "_, err := client.SetUsername(\"example\")\nif err != nil {\n    return err\n}"
   },
@@ -667,7 +584,6 @@
     "name": "UnblockUser",
     "signature": "func UnblockUser(user any) error",
     "description": "removes a user target from the block list.",
-    "contextVariant": "func UnblockUserContext(ctx context.Context, peer schema.TInputPeer) error",
     "category": "Contacts & profiles",
     "example": "if err := client.UnblockUser(telegram.Username(\"@member\")); err != nil {\n    return err\n}"
   },
@@ -675,7 +591,6 @@
     "name": "UpdateStatus",
     "signature": "func UpdateStatus(online bool) error",
     "description": "sets whether the current account is online.",
-    "contextVariant": "func UpdateStatusContext(ctx context.Context, online bool) error",
     "category": "Contacts & profiles",
     "example": "if err := client.UpdateStatus(false); err != nil {\n    return err\n}"
   },
@@ -683,7 +598,6 @@
     "name": "ClearReaction",
     "signature": "func ClearReaction(to any, messageID int32) (*ActionResult, error)",
     "description": "clears the current account's reaction.",
-    "contextVariant": "",
     "category": "Polls & reactions",
     "example": "_, err := client.ClearReaction(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
   },
@@ -691,7 +605,6 @@
     "name": "React",
     "signature": "func React(to any, messageID int32, emoji string) (*ActionResult, error)",
     "description": "sets an emoji reaction without constructing a TL reaction object.",
-    "contextVariant": "",
     "category": "Polls & reactions",
     "example": "_, err := client.React(telegram.Username(\"@example\"), 42, \"👍\")\nif err != nil {\n    return err\n}"
   },
@@ -699,7 +612,6 @@
     "name": "SendPoll",
     "signature": "func SendPoll(to any, question string, choices []string, poll ...PollOptions) (*ActionResult, error)",
     "description": "sends a poll with the common defaults.",
-    "contextVariant": "func SendPollContext(ctx context.Context, peer schema.TInputPeer, question string, choices []string, poll PollOptions, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Polls & reactions",
     "example": "_, err := client.SendPoll(telegram.Username(\"@example\"), \"value\", []string{\"one\", \"two\"}, telegram.PollOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -707,7 +619,6 @@
     "name": "SetReaction",
     "signature": "func SetReaction(to any, id int32, reactions ...schema.TReaction) (ActionResult, error)",
     "description": "sets or clears the current account's message reaction.",
-    "contextVariant": "func SetReactionContext(ctx context.Context, peer schema.TInputPeer, id int32, reactions []schema.TReaction, big bool) (schema.TUpdates, error)",
     "category": "Polls & reactions",
     "example": "_, err := client.SetReaction(telegram.Username(\"@example\"), 42, reactions)\nif err != nil {\n    return err\n}"
   },
@@ -715,7 +626,6 @@
     "name": "VotePoll",
     "signature": "func VotePoll(to any, messageID int32, indexes ...int) (*ActionResult, error)",
     "description": "votes with zero-based indices for polls created by this client. For other polls, use Client.VotePoll with Telegram's opaque option bytes.",
-    "contextVariant": "func VotePollContext(ctx context.Context, peer schema.TInputPeer, messageID int32, options [][]byte) (schema.TUpdates, error)",
     "category": "Polls & reactions",
     "example": "_, err := client.VotePoll(telegram.Username(\"@example\"), 42, 42)\nif err != nil {\n    return err\n}"
   },
@@ -723,7 +633,6 @@
     "name": "GetDiscussionMessage",
     "signature": "func GetDiscussionMessage(chat any, messageID int32) (DiscussionMessage, error)",
     "description": "retrieves the linked discussion message for a post.",
-    "contextVariant": "func GetDiscussionMessageContext(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TMessagesDiscussionMessage, error)",
     "category": "Search & discussion",
     "example": "_, err := client.GetDiscussionMessage(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
   },
@@ -731,7 +640,6 @@
     "name": "GetDiscussionReplies",
     "signature": "func GetDiscussionReplies(chat any, messageID int32, offsetID, limit int32) (MessagePage, error)",
     "description": "fetches one page of discussion messages.",
-    "contextVariant": "func GetDiscussionRepliesContext(ctx context.Context, peer schema.TInputPeer, messageID, offsetID, limit int32) (schema.TMessagesMessages, error)",
     "category": "Search & discussion",
     "example": "page, err := client.GetDiscussionReplies(telegram.Username(\"@example\"), 42, 0, 50)\nif err != nil { return err }\nfmt.Println(len(page.Items))"
   },
@@ -739,7 +647,6 @@
     "name": "SearchGlobal",
     "signature": "func SearchGlobal(query string, limit ...int32) (MessagePage, error)",
     "description": "starts a global message search with a common page size.",
-    "contextVariant": "func SearchGlobalContext(ctx context.Context, search GlobalSearchOptions) (schema.TMessagesMessages, error)",
     "category": "Search & discussion",
     "example": "_, err := client.SearchGlobal(\"hello\", 50)\nif err != nil {\n    return err\n}"
   },
@@ -747,7 +654,6 @@
     "name": "SearchMessageSummaries",
     "signature": "func SearchMessageSummaries(from any, query string, limit ...int32) ([]MessageSummary, error)",
     "description": "returns a plain view of one message search page.",
-    "contextVariant": "",
     "category": "Search & discussion",
     "example": "_, err := client.SearchMessageSummaries(telegram.Username(\"@example\"), \"hello\", 50)\nif err != nil {\n    return err\n}"
   },
@@ -755,7 +661,6 @@
     "name": "SearchMessages",
     "signature": "func SearchMessages(from any, query string, limit ...int32) (MessagePage, error)",
     "description": "searches a target's messages with default page size when omitted.",
-    "contextVariant": "func SearchMessagesContext(ctx context.Context, peer schema.TInputPeer, search MessageSearch) (schema.TMessagesMessages, error)",
     "category": "Search & discussion",
     "example": "_, err := client.SearchMessages(telegram.Username(\"@example\"), \"hello\", 50)\nif err != nil {\n    return err\n}"
   },
@@ -763,7 +668,6 @@
     "name": "AnswerCallbackQuery",
     "signature": "func AnswerCallbackQuery(queryID int64, text string, alert bool) error",
     "description": "responds to a callback without pointer-heavy options.",
-    "contextVariant": "func AnswerCallbackQueryContext(ctx context.Context, queryID int64, answer CallbackAnswer) error",
     "category": "Inline bots",
     "example": "if err := client.AnswerCallbackQuery(123, \"Hello\", false); err != nil {\n    return err\n}"
   },
@@ -771,7 +675,6 @@
     "name": "AnswerGuestQuery",
     "signature": "func AnswerGuestQuery(queryID int64, result schema.TInputBotInlineResult) (string, error)",
     "description": "returns one inline result to a guest-chat query.",
-    "contextVariant": "func AnswerGuestQueryContext(ctx context.Context, queryID int64, result schema.TInputBotInlineResult) (schema.TInputBotInlineMessageID, error)",
     "category": "Inline bots",
     "example": "_, err := client.AnswerGuestQuery(123, result)\nif err != nil {\n    return err\n}"
   },
@@ -779,7 +682,6 @@
     "name": "AnswerInlineQuery",
     "signature": "func AnswerInlineQuery(queryID int64, results []schema.TInputBotInlineResult, cacheSeconds ...int32) error",
     "description": "publishes inline results without pointer-heavy optional values.",
-    "contextVariant": "func AnswerInlineQueryContext(ctx context.Context, queryID int64, results []schema.TInputBotInlineResult, cacheSeconds int32, private, gallery bool, nextOffset *string, switchPM *schema.TInlineBotSwitchPM) error",
     "category": "Inline bots",
     "example": "if err := client.AnswerInlineQuery(123, results, 0); err != nil {\n    return err\n}"
   },
@@ -787,7 +689,6 @@
     "name": "AnswerWebAppQuery",
     "signature": "func AnswerWebAppQuery(queryID string, result schema.TInputBotInlineResult) (MessageResult, error)",
     "description": "sends an inline result for a Web App query.",
-    "contextVariant": "func AnswerWebAppQueryContext(ctx context.Context, queryID string, result schema.TInputBotInlineResult) (schema.TWebViewMessageSent, error)",
     "category": "Inline bots",
     "example": "_, err := client.AnswerWebAppQuery(\"value\", result)\nif err != nil {\n    return err\n}"
   },
@@ -795,7 +696,6 @@
     "name": "GetInlineBotResults",
     "signature": "func GetInlineBotResults(bot any, in any, query string, options InlineQueryOptions) (InlineQueryResult, error)",
     "description": "queries an inline bot by username or user ID.",
-    "contextVariant": "func GetInlineBotResultsContext(ctx context.Context, bot schema.TInputUser, peer schema.TInputPeer, query string, options InlineQueryOptions) (*schema.CMessagesBotResults, error)",
     "category": "Inline bots",
     "example": "_, err := client.GetInlineBotResults(telegram.Username(\"@member\"), telegram.Username(\"@example\"), \"hello\", telegram.InlineQueryOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -803,7 +703,6 @@
     "name": "InlineResults",
     "signature": "func InlineResults(bot, chat any, query string, options ...InlineSearchOptions) (InlineQueryResult, error)",
     "description": "searches an inline bot without requiring TL geo-point values.",
-    "contextVariant": "",
     "category": "Inline bots",
     "example": "results, err := client.InlineResults(telegram.Username(\"@bot\"), telegram.Username(\"@example\"), \"hello\", telegram.InlineSearchOptions{})\nif err != nil { return err }\nfmt.Println(len(results.Items))"
   },
@@ -811,7 +710,6 @@
     "name": "RequestCallbackAnswer",
     "signature": "func RequestCallbackAnswer(chat any, messageID int32, data []byte) (CallbackResponse, error)",
     "description": "retrieves the answer for a message button.",
-    "contextVariant": "func RequestCallbackAnswerContext(ctx context.Context, peer schema.TInputPeer, messageID int32, data []byte, game bool) (*schema.CMessagesBotCallbackAnswer, error)",
     "category": "Inline bots",
     "example": "_, err := client.RequestCallbackAnswer(telegram.Username(\"@example\"), 42, []byte{0x01})\nif err != nil {\n    return err\n}"
   },
@@ -819,7 +717,6 @@
     "name": "SendInlineBotResult",
     "signature": "func SendInlineBotResult(to any, queryID int64, resultID string, options ...MessageOptions) (*ActionResult, error)",
     "description": "sends a selected inline result to a target.",
-    "contextVariant": "func SendInlineBotResultContext(ctx context.Context, peer schema.TInputPeer, queryID int64, resultID string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Inline bots",
     "example": "_, err := client.SendInlineBotResult(telegram.Username(\"@example\"), 123, \"result-1\", telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -827,7 +724,6 @@
     "name": "SendWebAppCustomRequest",
     "signature": "func SendWebAppCustomRequest(bot any, method, jsonParams string) (string, error)",
     "description": "invokes a bot Web App method with a JSON string.",
-    "contextVariant": "func SendWebAppCustomRequestContext(ctx context.Context, bot schema.TInputUser, method string, params schema.TDataJSON) (schema.TDataJSON, error)",
     "category": "Inline bots",
     "example": "response, err := client.SendWebAppCustomRequest(telegram.Username(\"@bot\"), \"getData\", \"{}\")\nif err != nil { return err }\nfmt.Println(response)"
   },
@@ -835,7 +731,6 @@
     "name": "CanPostStory",
     "signature": "func CanPostStory(to any) (int32, error)",
     "description": "checks whether Telegram allows a story for this target.",
-    "contextVariant": "func CanPostStoryContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesCanSendStoryCount, error)",
     "category": "Stories",
     "example": "_, err := client.CanPostStory(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -843,7 +738,6 @@
     "name": "DeleteStories",
     "signature": "func DeleteStories(from any, ids ...int32) ([]int32, error)",
     "description": "deletes selected stories.",
-    "contextVariant": "func DeleteStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) ([]int32, error)",
     "category": "Stories",
     "example": "_, err := client.DeleteStories(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
   },
@@ -851,7 +745,6 @@
     "name": "EditStory",
     "signature": "func EditStory(chat any, id int32, edit StoryEdit) (*ActionResult, error)",
     "description": "updates a story using a simple peer target.",
-    "contextVariant": "func EditStoryContext(ctx context.Context, peer schema.TInputPeer, id int32, edit StoryEdit) (schema.TUpdates, error)",
     "category": "Stories",
     "example": "_, err := client.EditStory(telegram.Username(\"@example\"), 42, telegram.StoryEdit{})\nif err != nil {\n    return err\n}"
   },
@@ -859,7 +752,6 @@
     "name": "ForwardStory",
     "signature": "func ForwardStory(to, from any, storyID int32, media schema.TInputMedia, options StoryOptions) (*ActionResult, error)",
     "description": "republishes prepared media with a source-story reference.",
-    "contextVariant": "func ForwardStoryContext(ctx context.Context, to, from schema.TInputPeer, storyID int32, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error)",
     "category": "Stories",
     "example": "_, err := client.ForwardStory(telegram.Username(\"@destination\"), telegram.Username(\"@source\"), 42, media, telegram.StoryOptions{})\nif err != nil { return err }"
   },
@@ -867,7 +759,6 @@
     "name": "GetChatActiveStories",
     "signature": "func GetChatActiveStories(from any) ([]Story, error)",
     "description": "retrieves active stories for a target.",
-    "contextVariant": "func GetChatActiveStoriesContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesPeerStories, error)",
     "category": "Stories",
     "example": "_, err := client.GetChatActiveStories(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
@@ -875,7 +766,6 @@
     "name": "GetChatArchivedStories",
     "signature": "func GetChatArchivedStories(from any, offsetID, limit int32) ([]Story, error)",
     "description": "retrieves one page of archived stories.",
-    "contextVariant": "func GetChatArchivedStoriesContext(ctx context.Context, peer schema.TInputPeer, offsetID, limit int32) (schema.TStoriesStories, error)",
     "category": "Stories",
     "example": "stories, err := client.GetChatArchivedStories(telegram.Username(\"@example\"), 0, 50)\nif err != nil { return err }\nfmt.Println(len(stories))"
   },
@@ -883,7 +773,6 @@
     "name": "GetStories",
     "signature": "func GetStories(from any, ids ...int32) ([]Story, error)",
     "description": "retrieves specific stories by ID.",
-    "contextVariant": "func GetStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TStoriesStories, error)",
     "category": "Stories",
     "example": "_, err := client.GetStories(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
   },
@@ -891,7 +780,6 @@
     "name": "PostStory",
     "signature": "func PostStory(to any, media schema.TInputMedia, options StoryOptions) (*ActionResult, error)",
     "description": "publishes prepared media. Bind a context for large media uploads.",
-    "contextVariant": "func PostStoryContext(ctx context.Context, peer schema.TInputPeer, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error)",
     "category": "Stories",
     "example": "_, err := client.PostStory(telegram.Username(\"@example\"), media, telegram.StoryOptions{})\nif err != nil {\n    return err\n}"
   },
@@ -899,7 +787,6 @@
     "name": "SendContact",
     "signature": "func SendContact(to any, phone, firstName, lastName string, options ...MessageOptions) (ActionResult, error)",
     "description": "sends a contact card to a target.",
-    "contextVariant": "func SendContactContext(ctx context.Context, peer schema.TInputPeer, phone, firstName, lastName, vcard string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Other convenience",
     "example": "_, err := client.SendContact(telegram.Username(\"@example\"), \"+15555550123\", \"Ada\", \"Lovelace\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
@@ -907,7 +794,6 @@
     "name": "SendDice",
     "signature": "func SendDice(to any, emoji ...string) (ActionResult, error)",
     "description": "sends a dice animation, defaulting to the standard dice emoji.",
-    "contextVariant": "func SendDiceContext(ctx context.Context, peer schema.TInputPeer, emoji string, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Other convenience",
     "example": "_, err := client.SendDice(telegram.Username(\"@example\"), \"👍\")\nif err != nil {\n    return err\n}"
   },
@@ -915,7 +801,6 @@
     "name": "SendLocation",
     "signature": "func SendLocation(to any, latitude, longitude float64, options ...MessageOptions) (ActionResult, error)",
     "description": "sends a point to a target.",
-    "contextVariant": "func SendLocationContext(ctx context.Context, peer schema.TInputPeer, latitude, longitude float64, options *SendMessageOptions) (schema.TUpdates, error)",
     "category": "Other convenience",
     "example": "_, err := client.SendLocation(telegram.Username(\"@example\"), 37.7749, -122.4194, telegram.MessageOptions{})\nif err != nil { return err }"
   }

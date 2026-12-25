@@ -40,13 +40,13 @@ func TestChannelMembershipAndInvitedUpdates(t *testing.T) {
 	ctx := context.Background()
 	channel := &schema.CInputPeerChannel{ChannelId: 1}
 	user := &schema.CInputPeerUser{UserId: 2}
-	if _, err := c.GetChatMembersContext(ctx, channel, nil, 0, 20); err != nil {
+	if _, err := c.getChatMembersContext(ctx, channel, nil, 0, 20); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetChatMemberContext(ctx, channel, user); err != nil {
+	if _, err := c.getChatMemberContext(ctx, channel, user); err != nil {
 		t.Fatal(err)
 	}
-	results, err := c.AddChatMembersContext(ctx, channel, []schema.TInputUser{&schema.CInputUser{UserId: 2}})
+	results, err := c.addChatMembersContext(ctx, channel, []schema.TInputUser{&schema.CInputUser{UserId: 2}})
 	if err != nil || len(results) != 1 {
 		t.Fatalf("invite %v %v", results, err)
 	}
@@ -58,7 +58,7 @@ func TestChannelMembershipAndInvitedUpdates(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("embedded invite updates not delivered")
 	}
-	if _, err = c.BanChatMemberContext(ctx, channel, user, 123); err != nil {
+	if _, err = c.banChatMemberContext(ctx, channel, user, 123); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -77,7 +77,7 @@ func TestAddBasicGroupMembersReturnsPartialSuccess(t *testing.T) {
 		return &schema.CMessagesInvitedUsers{Updates: &schema.CUpdates{}}, nil
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	results, err := c.AddChatMembersContext(context.Background(), &schema.CInputPeerChat{ChatId: 4}, []schema.TInputUser{&schema.CInputUser{UserId: 1}, &schema.CInputUser{UserId: 2}})
+	results, err := c.addChatMembersContext(context.Background(), &schema.CInputPeerChat{ChatId: 4}, []schema.TInputUser{&schema.CInputUser{UserId: 1}, &schema.CInputUser{UserId: 2}})
 	if err == nil || len(results) != 1 || calls != 2 {
 		t.Fatalf("results %v error %v calls %d", results, err, calls)
 	}

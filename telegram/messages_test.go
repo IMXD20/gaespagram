@@ -22,11 +22,11 @@ func TestSendMessage(t *testing.T) {
 		return want, nil
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	got, err := c.SendMessageContext(context.Background(), peer, "hello", &SendMessageOptions{Silent: true})
+	got, err := c.sendMessageContext(context.Background(), peer, "hello", &SendMessageOptions{Silent: true})
 	if err != nil || got != want {
 		t.Fatalf("got %v, %v", got, err)
 	}
-	if _, err := c.SendMessageContext(context.Background(), nil, "hello", nil); err == nil {
+	if _, err := c.sendMessageContext(context.Background(), nil, "hello", nil); err == nil {
 		t.Fatal("missing peer accepted")
 	}
 	select {
@@ -93,19 +93,19 @@ func TestMessageMethodsRouteChannelAndOrdinaryPeers(t *testing.T) {
 			if channel {
 				peer = &schema.CInputPeerChannel{ChannelId: 1, AccessHash: 2}
 			}
-			if _, err := c.GetMessagesContext(context.Background(), peer, []int32{4}); err != nil {
+			if _, err := c.getMessagesContext(context.Background(), peer, []int32{4}); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := c.DeleteMessagesContext(context.Background(), peer, []int32{4}, true); err != nil {
+			if _, err := c.deleteMessagesContext(context.Background(), peer, []int32{4}, true); err != nil {
 				t.Fatal(err)
 			}
-			if err := c.ReadChatHistory(context.Background(), peer, 4); err != nil {
+			if err := c.readChatHistory(context.Background(), peer, 4); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := c.GetChatHistory(context.Background(), peer, 4, 25); err != nil {
+			if _, err := c.getChatHistory(context.Background(), peer, 4, 25); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := c.EditMessageTextContext(context.Background(), peer, 4, "edited"); err != nil {
+			if _, err := c.editMessageTextContext(context.Background(), peer, 4, "edited"); err != nil {
 				t.Fatal(err)
 			}
 		})
@@ -141,19 +141,19 @@ func TestForwardReactionsActionsAndPins(t *testing.T) {
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
 	peer := &schema.CInputPeerSelf{}
-	if _, err := c.ForwardMessagesContext(ctx, peer, peer, []int32{4, 5}, &ForwardOptions{DropAuthor: true}); err != nil {
+	if _, err := c.forwardMessagesContext(ctx, peer, peer, []int32{4, 5}, &ForwardOptions{DropAuthor: true}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetReactionContext(ctx, peer, 4, nil, false); err != nil {
+	if _, err := c.setReactionContext(ctx, peer, 4, nil, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SendChatActionContext(ctx, peer, &schema.CSendMessageTypingAction{}, nil); err != nil {
+	if err := c.sendChatActionContext(ctx, peer, &schema.CSendMessageTypingAction{}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.PinMessageContext(ctx, peer, 4, true); err != nil {
+	if _, err := c.pinMessageContext(ctx, peer, 4, true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.UnpinMessageContext(ctx, peer, 4); err != nil {
+	if _, err := c.unpinMessageContext(ctx, peer, 4); err != nil {
 		t.Fatal(err)
 	}
 }

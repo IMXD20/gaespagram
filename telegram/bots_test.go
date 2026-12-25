@@ -33,17 +33,17 @@ func TestBotInteractionMethods(t *testing.T) {
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
 	message := "ok"
-	if err := c.AnswerCallbackQueryContext(ctx, 10, CallbackAnswer{Text: &message, Alert: true}); err != nil {
+	if err := c.answerCallbackQueryContext(ctx, 10, CallbackAnswer{Text: &message, Alert: true}); err != nil {
 		t.Fatal(err)
 	}
 	commands := []schema.TBotCommand{&schema.CBotCommand{Command: "start", Description: "Start"}}
-	if err := c.SetBotCommands(ctx, nil, "", commands); err != nil {
+	if err := c.setBotCommands(ctx, nil, "", commands); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := c.GetBotCommands(ctx, nil, ""); err != nil || len(got) != 1 {
+	if got, err := c.getBotCommands(ctx, nil, ""); err != nil || len(got) != 1 {
 		t.Fatalf("commands %v %v", got, err)
 	}
-	if err := c.DeleteBotCommands(ctx, nil, ""); err != nil {
+	if err := c.deleteBotCommands(ctx, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 }

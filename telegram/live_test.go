@@ -70,7 +70,7 @@ func TestLiveClient(t *testing.T) {
 	if result.(*schema.CPong).PingId != 998 {
 		t.Fatal("wrong pong after reconnect")
 	}
-	_, err = c.SignInBotContext(ctx, "invalid-token-for-integration-test")
+	_, err = c.signInBotContext(ctx, "invalid-token-for-integration-test")
 	var rpc *schema.RPCError
 	if !errors.As(err, &rpc) {
 		t.Fatalf("expected login rejection, got %v", err)
@@ -126,7 +126,7 @@ func TestLiveBotLogin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := client.SignInBotContext(ctx, token)
+	result, err := client.signInBotContext(ctx, token)
 	if err != nil {
 		client.Close()
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestLiveBotLogin(t *testing.T) {
 		client.Close()
 		t.Fatalf("unexpected authorization result %T", result)
 	}
-	stream, err := client.StartUpdateSync(ctx, nil)
+	stream, err := client.startUpdateSync(ctx, nil)
 	if err != nil {
 		client.Close()
 		t.Fatal(err)
@@ -162,13 +162,13 @@ func TestLiveBotLogin(t *testing.T) {
 	defer func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cleanupCancel()
-		restored.LogOut(cleanupCtx)
+		restored.logOut(cleanupCtx)
 		restored.Close()
 	}()
 	if !restored.Authorized() {
 		t.Fatal("restored session is not authorized")
 	}
-	stream, err = restored.StartUpdateSync(ctx, &checkpoint)
+	stream, err = restored.startUpdateSync(ctx, &checkpoint)
 	if err != nil {
 		t.Fatal(err)
 	}

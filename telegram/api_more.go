@@ -41,12 +41,12 @@ func (a *Client) GetDialogs(options ...DialogPageOptions) ([]Dialog, error) {
 	defer cancel()
 	var offset schema.TInputPeer
 	if page.OffsetPeer != nil {
-		offset, err = a.ResolvePeerContext(ctx, unwrapTarget(page.OffsetPeer))
+		offset, err = a.resolvePeerContext(ctx, unwrapTarget(page.OffsetPeer))
 		if err != nil {
 			return nil, err
 		}
 	}
-	return dialogResultConvenience(a.GetDialogsContext(ctx, DialogOptions{Limit: page.Limit, OffsetDate: page.OffsetDate, OffsetID: page.OffsetID, OffsetPeer: offset, FolderID: page.FolderID, ExcludePinned: page.ExcludePinned}))
+	return dialogResultConvenience(a.getDialogsContext(ctx, DialogOptions{Limit: page.Limit, OffsetDate: page.OffsetDate, OffsetID: page.OffsetID, OffsetPeer: offset, FolderID: page.FolderID, ExcludePinned: page.ExcludePinned}))
 }
 
 // GetMe returns the current account.
@@ -56,7 +56,7 @@ func (a *Client) GetMe() (*User, error) {
 		return nil, err
 	}
 	defer cancel()
-	return userResultConvenience(a.GetMeContext(ctx))
+	return userResultConvenience(a.getMeContext(ctx))
 }
 
 // GetContacts returns the account's current contact list.
@@ -73,7 +73,7 @@ func (a *Client) GetContacts(hash ...int64) ([]User, error) {
 		return nil, err
 	}
 	defer cancel()
-	return usersResultConvenience(a.GetContactsContext(ctx, value))
+	return usersResultConvenience(a.getContactsContext(ctx, value))
 }
 
 // SendPoll sends a poll with the common defaults.
@@ -90,7 +90,7 @@ func (a *Client) SendPoll(to any, question string, choices []string, poll ...Pol
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SendPollContext(ctx, peer, question, choices, settings, nil))
+	return actionResultConvenience(a.sendPollContext(ctx, peer, question, choices, settings, nil))
 }
 
 // VotePoll votes with zero-based indices for polls created by this client.
@@ -108,7 +108,7 @@ func (a *Client) VotePoll(to any, messageID int32, indexes ...int) (*ActionResul
 		}
 		options[i] = []byte{byte(index)}
 	}
-	return actionResultConvenience(a.VotePollContext(ctx, peer, messageID, options))
+	return actionResultConvenience(a.votePollContext(ctx, peer, messageID, options))
 }
 
 // React sets an emoji reaction without constructing a TL reaction object.
@@ -121,7 +121,7 @@ func (a *Client) React(to any, messageID int32, emoji string) (*ActionResult, er
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SetReactionContext(ctx, peer, messageID, []schema.TReaction{&schema.CReactionEmoji{Emoticon: emoji}}, false))
+	return actionResultConvenience(a.setReactionContext(ctx, peer, messageID, []schema.TReaction{&schema.CReactionEmoji{Emoticon: emoji}}, false))
 }
 
 // ClearReaction clears the current account's reaction.
@@ -131,7 +131,7 @@ func (a *Client) ClearReaction(to any, messageID int32) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.DeleteMessageReaction(ctx, peer, messageID))
+	return actionResultConvenience(a.deleteMessageReaction(ctx, peer, messageID))
 }
 
 // SetUsername changes the current account's username.
@@ -141,7 +141,7 @@ func (a *Client) SetUsername(username string) (*User, error) {
 		return nil, err
 	}
 	defer cancel()
-	return userResultConvenience(a.SetUsernameContext(ctx, username))
+	return userResultConvenience(a.setUsernameContext(ctx, username))
 }
 
 // UpdateStatus sets whether the current account is online.
@@ -151,7 +151,7 @@ func (a *Client) UpdateStatus(online bool) error {
 		return err
 	}
 	defer cancel()
-	return a.UpdateStatusContext(ctx, online)
+	return a.updateStatusContext(ctx, online)
 }
 
 // SearchMessages searches a target's messages with default page size when omitted.
@@ -168,7 +168,7 @@ func (a *Client) SearchMessages(from any, query string, limit ...int32) (Message
 		return MessagePage{}, err
 	}
 	defer cancel()
-	return messagePageResultConvenience(a.SearchMessagesContext(ctx, peer, MessageSearch{Query: query, Limit: pageSize}))
+	return messagePageResultConvenience(a.searchMessagesContext(ctx, peer, MessageSearch{Query: query, Limit: pageSize}))
 }
 
 // SendVideo sends video bytes to a target. Bind a context for larger uploads.
@@ -224,7 +224,7 @@ func (a *Client) SendSticker(to any, sticker schema.TInputDocument, options ...M
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.SendStickerContext(ctx, peer, sticker, low))
+	return actionResultConvenience(a.sendStickerContext(ctx, peer, sticker, low))
 }
 
 // GetChatMember retrieves one participant using simple target references.
@@ -234,15 +234,15 @@ func (a *Client) GetChatMember(chat, member any) (*ChatMember, error) {
 		return nil, err
 	}
 	defer cancel()
-	participant, err := a.ResolvePeerContext(ctx, unwrapTarget(member))
+	participant, err := a.resolvePeerContext(ctx, unwrapTarget(member))
 	if err != nil {
 		return nil, err
 	}
-	return chatMemberResultConvenience(a.GetChatMemberContext(ctx, peer, participant))
+	return chatMemberResultConvenience(a.getChatMemberContext(ctx, peer, participant))
 }
 
 func (a *Client) resolveUser(ctx context.Context, ref any) (schema.TInputUser, error) {
-	peer, err := a.ResolvePeerContext(ctx, unwrapTarget(ref))
+	peer, err := a.resolvePeerContext(ctx, unwrapTarget(ref))
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +267,7 @@ func (a *Client) GetUser(ref any) (*User, error) {
 	if err != nil {
 		return nil, err
 	}
-	users, err := a.GetUsers(ctx, []schema.TInputUser{user})
+	users, err := a.getUsers(ctx, []schema.TInputUser{user})
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +288,7 @@ func (a *Client) GetFullUser(ref any) (*User, error) {
 	if err != nil {
 		return nil, err
 	}
-	return fullUserResultConvenience(a.GetFullUserContext(ctx, user))
+	return fullUserResultConvenience(a.getFullUserContext(ctx, user))
 }
 
 // AddChatMembers adds users named by usernames, IDs, or resolved peers.
@@ -305,7 +305,7 @@ func (a *Client) AddChatMembers(chat any, members ...any) ([]ActionResult, error
 			return nil, err
 		}
 	}
-	return invitedResultsConvenience(a.AddChatMembersContext(ctx, peer, users))
+	return invitedResultsConvenience(a.addChatMembersContext(ctx, peer, users))
 }
 
 // BanChatMember bans a user named by username, ID, or resolved peer.
@@ -315,11 +315,11 @@ func (a *Client) BanChatMember(chat, member any, untilDate int32) (*ActionResult
 		return nil, err
 	}
 	defer cancel()
-	user, err := a.ResolvePeerContext(ctx, unwrapTarget(member))
+	user, err := a.resolvePeerContext(ctx, unwrapTarget(member))
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.BanChatMemberContext(ctx, peer, user, untilDate))
+	return actionResultConvenience(a.banChatMemberContext(ctx, peer, user, untilDate))
 }
 
 // UnbanChatMember lifts a ban from a user target.
@@ -329,11 +329,11 @@ func (a *Client) UnbanChatMember(chat, member any) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	user, err := a.ResolvePeerContext(ctx, unwrapTarget(member))
+	user, err := a.resolvePeerContext(ctx, unwrapTarget(member))
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.UnbanChatMemberContext(ctx, peer, user))
+	return actionResultConvenience(a.unbanChatMemberContext(ctx, peer, user))
 }
 
 // SetChatTitle changes a group's or channel's title.
@@ -343,7 +343,7 @@ func (a *Client) SetChatTitle(chat any, title string) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SetChatTitleContext(ctx, peer, title))
+	return actionResultConvenience(a.setChatTitleContext(ctx, peer, title))
 }
 
 // SetChatDescription changes a group's or channel's description.
@@ -353,7 +353,7 @@ func (a *Client) SetChatDescription(chat any, about string) error {
 		return err
 	}
 	defer cancel()
-	return a.SetChatDescriptionContext(ctx, peer, about)
+	return a.setChatDescriptionContext(ctx, peer, about)
 }
 
 // SetChatUsername changes a channel or supergroup username.
@@ -363,7 +363,7 @@ func (a *Client) SetChatUsername(chat any, username string) error {
 		return err
 	}
 	defer cancel()
-	return a.SetChatUsernameContext(ctx, peer, username)
+	return a.setChatUsernameContext(ctx, peer, username)
 }
 
 // DeleteChat deletes a group, supergroup, or channel.
@@ -373,7 +373,7 @@ func (a *Client) DeleteChat(chat any) error {
 		return err
 	}
 	defer cancel()
-	return a.DeleteChatContext(ctx, peer)
+	return a.deleteChatContext(ctx, peer)
 }
 
 // CreateChatInviteLink creates an invite link with value options.
@@ -390,7 +390,7 @@ func (a *Client) CreateChatInviteLink(chat any, options ...InviteOptions) (Invit
 		return InviteLink{}, err
 	}
 	defer cancel()
-	return inviteLinkResultConvenience(a.CreateChatInviteLinkContext(ctx, peer, value))
+	return inviteLinkResultConvenience(a.createChatInviteLinkContext(ctx, peer, value))
 }
 
 // SetChatJoinRequest approves or declines a request from a simple user target.
@@ -404,7 +404,7 @@ func (a *Client) SetChatJoinRequest(chat, member any, approve bool) (*ActionResu
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.SetChatJoinRequestContext(ctx, peer, user, approve))
+	return actionResultConvenience(a.setChatJoinRequestContext(ctx, peer, user, approve))
 }
 
 // GetChatActiveStories retrieves active stories for a target.
@@ -414,7 +414,7 @@ func (a *Client) GetChatActiveStories(from any) ([]Story, error) {
 		return nil, err
 	}
 	defer cancel()
-	return storiesForPeerResultConvenience(a.GetChatActiveStoriesContext(ctx, peer))
+	return storiesForPeerResultConvenience(a.getChatActiveStoriesContext(ctx, peer))
 }
 
 // GetChatArchivedStories retrieves one page of archived stories.
@@ -424,7 +424,7 @@ func (a *Client) GetChatArchivedStories(from any, offsetID, limit int32) ([]Stor
 		return nil, err
 	}
 	defer cancel()
-	return storyResultConvenience(a.GetChatArchivedStoriesContext(ctx, peer, offsetID, limit))
+	return storyResultConvenience(a.getChatArchivedStoriesContext(ctx, peer, offsetID, limit))
 }
 
 // GetStories retrieves specific stories by ID.
@@ -434,7 +434,7 @@ func (a *Client) GetStories(from any, ids ...int32) ([]Story, error) {
 		return nil, err
 	}
 	defer cancel()
-	return storyResultConvenience(a.GetStoriesContext(ctx, peer, ids))
+	return storyResultConvenience(a.getStoriesContext(ctx, peer, ids))
 }
 
 // DeleteStories deletes selected stories.
@@ -444,7 +444,7 @@ func (a *Client) DeleteStories(from any, ids ...int32) ([]int32, error) {
 		return nil, err
 	}
 	defer cancel()
-	return a.DeleteStoriesContext(ctx, peer, ids)
+	return a.deleteStoriesContext(ctx, peer, ids)
 }
 
 // CanPostStory checks whether Telegram allows a story for this target.
@@ -454,7 +454,7 @@ func (a *Client) CanPostStory(to any) (int32, error) {
 		return 0, err
 	}
 	defer cancel()
-	return storyCountResultConvenience(a.CanPostStoryContext(ctx, peer))
+	return storyCountResultConvenience(a.canPostStoryContext(ctx, peer))
 }
 
 // PostStory publishes prepared media. Bind a context for large media uploads.
@@ -464,7 +464,7 @@ func (a *Client) PostStory(to any, media schema.TInputMedia, options StoryOption
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.PostStoryContext(ctx, peer, media, options))
+	return actionResultConvenience(a.postStoryContext(ctx, peer, media, options))
 }
 
 // PinMessage pins a message in a target.
@@ -481,7 +481,7 @@ func (a *Client) PinMessage(chat any, messageID int32, silent ...bool) (*ActionR
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.PinMessageContext(ctx, peer, messageID, quiet))
+	return actionResultConvenience(a.pinMessageContext(ctx, peer, messageID, quiet))
 }
 
 // UnpinMessage unpins a message in a target.
@@ -491,7 +491,7 @@ func (a *Client) UnpinMessage(chat any, messageID int32) (*ActionResult, error) 
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.UnpinMessageContext(ctx, peer, messageID))
+	return actionResultConvenience(a.unpinMessageContext(ctx, peer, messageID))
 }
 
 // DeleteChatHistory clears messages through messageID; zero means all available history.
@@ -501,7 +501,7 @@ func (a *Client) DeleteChatHistory(chat any, messageID int32, revoke bool) (Acti
 		return ActionResult{}, err
 	}
 	defer cancel()
-	return historyResultConvenience(a.DeleteChatHistoryContext(ctx, peer, messageID, revoke, false))
+	return historyResultConvenience(a.deleteChatHistoryContext(ctx, peer, messageID, revoke, false))
 }
 
 // MarkChatUnread marks a target as unread or clears its unread marker.
@@ -511,7 +511,7 @@ func (a *Client) MarkChatUnread(chat any, unread bool) error {
 		return err
 	}
 	defer cancel()
-	return a.MarkChatUnreadContext(ctx, peer, unread)
+	return a.markChatUnreadContext(ctx, peer, unread)
 }
 
 // PinChat pins or unpins a dialog.
@@ -521,7 +521,7 @@ func (a *Client) PinChat(chat any, pinned bool) error {
 		return err
 	}
 	defer cancel()
-	return a.PinChatContext(ctx, peer, pinned)
+	return a.pinChatContext(ctx, peer, pinned)
 }
 
 // ArchiveChats moves targets into Telegram's archive folder.
@@ -542,15 +542,15 @@ func (a *Client) editFolders(chats []any, archive bool) (schema.TUpdates, error)
 	defer cancel()
 	peers := make([]schema.TInputPeer, len(chats))
 	for i, chat := range chats {
-		peers[i], err = a.ResolvePeerContext(ctx, unwrapTarget(chat))
+		peers[i], err = a.resolvePeerContext(ctx, unwrapTarget(chat))
 		if err != nil {
 			return nil, err
 		}
 	}
 	if archive {
-		return a.ArchiveChatsContext(ctx, peers)
+		return a.archiveChatsContext(ctx, peers)
 	}
-	return a.UnarchiveChatsContext(ctx, peers)
+	return a.unarchiveChatsContext(ctx, peers)
 }
 
 // GetChatInviteLink retrieves an existing exported invite link.
@@ -560,7 +560,7 @@ func (a *Client) GetChatInviteLink(chat any, link string) (InviteLink, error) {
 		return InviteLink{}, err
 	}
 	defer cancel()
-	return exportedInviteResultConvenience(a.GetChatInviteLinkContext(ctx, peer, link))
+	return exportedInviteResultConvenience(a.getChatInviteLinkContext(ctx, peer, link))
 }
 
 // DeleteChatInviteLink deletes a revoked invite link.
@@ -570,7 +570,7 @@ func (a *Client) DeleteChatInviteLink(chat any, link string) error {
 		return err
 	}
 	defer cancel()
-	return a.DeleteChatInviteLinkContext(ctx, peer, link)
+	return a.deleteChatInviteLinkContext(ctx, peer, link)
 }
 
 // JoinChatByInvite joins using a hash or a full private invite URL.
@@ -580,7 +580,7 @@ func (a *Client) JoinChatByInvite(invite string) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.JoinChatByInviteContext(ctx, inviteHash(invite)))
+	return actionResultConvenience(a.joinChatByInviteContext(ctx, inviteHash(invite)))
 }
 
 func inviteHash(invite string) string {
@@ -615,7 +615,7 @@ func (a *Client) SetAllChatJoinRequests(chat any, approve bool, inviteLink ...st
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SetAllChatJoinRequestsContext(ctx, peer, link, approve))
+	return actionResultConvenience(a.setAllChatJoinRequestsContext(ctx, peer, link, approve))
 }
 
 // BlockUser blocks a user target.
@@ -625,7 +625,7 @@ func (a *Client) BlockUser(user any) error {
 		return err
 	}
 	defer cancel()
-	return a.BlockUserContext(ctx, peer)
+	return a.blockUserContext(ctx, peer)
 }
 
 // UnblockUser removes a user target from the block list.
@@ -635,7 +635,7 @@ func (a *Client) UnblockUser(user any) error {
 		return err
 	}
 	defer cancel()
-	return a.UnblockUserContext(ctx, peer)
+	return a.unblockUserContext(ctx, peer)
 }
 
 // GetDiscussionReplies fetches one page of discussion messages.
@@ -645,7 +645,7 @@ func (a *Client) GetDiscussionReplies(chat any, messageID int32, offsetID, limit
 		return MessagePage{}, err
 	}
 	defer cancel()
-	return messagePageResultConvenience(a.GetDiscussionRepliesContext(ctx, peer, messageID, offsetID, limit))
+	return messagePageResultConvenience(a.getDiscussionRepliesContext(ctx, peer, messageID, offsetID, limit))
 }
 
 // GetDiscussionMessage retrieves the linked discussion message for a post.
@@ -655,7 +655,7 @@ func (a *Client) GetDiscussionMessage(chat any, messageID int32) (DiscussionMess
 		return DiscussionMessage{}, err
 	}
 	defer cancel()
-	return discussionResultConvenience(a.GetDiscussionMessageContext(ctx, peer, messageID))
+	return discussionResultConvenience(a.getDiscussionMessageContext(ctx, peer, messageID))
 }
 
 // ViewMessages retrieves message view counts and can mark the messages viewed.
@@ -665,7 +665,7 @@ func (a *Client) ViewMessages(chat any, increment bool, ids ...int32) ([]Message
 		return nil, err
 	}
 	defer cancel()
-	return messageViewsResultConvenience(a.ViewMessagesContext(ctx, peer, ids, increment))
+	return messageViewsResultConvenience(a.viewMessagesContext(ctx, peer, ids, increment))
 }
 
 // ChatAction names a common typing or upload status without TL constructors.
@@ -710,7 +710,7 @@ func (a *Client) SendChatAction(chat any, action ChatAction) error {
 		return err
 	}
 	defer cancel()
-	return a.SendChatActionContext(ctx, peer, value, nil)
+	return a.sendChatActionContext(ctx, peer, value, nil)
 }
 
 // GetChatPhotos returns one page of profile photos for a user target.
@@ -724,7 +724,7 @@ func (a *Client) GetChatPhotos(user any, offset int32, maxID int64, limit int32)
 	if err != nil {
 		return nil, err
 	}
-	return photosResultConvenience(a.GetChatPhotosContext(ctx, input, offset, maxID, limit))
+	return photosResultConvenience(a.getChatPhotosContext(ctx, input, offset, maxID, limit))
 }
 
 // SetProfilePhotoFile uploads and sets a profile photo from a local file.
@@ -743,7 +743,7 @@ func (a *Client) SetProfilePhotoFile(path string) (Photo, error) {
 	if err != nil {
 		return Photo{}, err
 	}
-	return photoResultConvenience(a.SetProfilePhoto(ctx, file, info.Size(), filepath.Base(path)))
+	return photoResultConvenience(a.setProfilePhoto(ctx, file, info.Size(), filepath.Base(path)))
 }
 
 // GetInlineBotResults queries an inline bot by username or user ID.
@@ -757,7 +757,7 @@ func (a *Client) GetInlineBotResults(bot any, in any, query string, options Inli
 	if err != nil {
 		return InlineQueryResult{}, err
 	}
-	return inlineResultConvenience(a.GetInlineBotResultsContext(ctx, user, peer, query, options))
+	return inlineResultConvenience(a.getInlineBotResultsContext(ctx, user, peer, query, options))
 }
 
 // SendInlineBotResult sends a selected inline result to a target.
@@ -771,7 +771,7 @@ func (a *Client) SendInlineBotResult(to any, queryID int64, resultID string, opt
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.SendInlineBotResultContext(ctx, peer, queryID, resultID, low))
+	return actionResultConvenience(a.sendInlineBotResultContext(ctx, peer, queryID, resultID, low))
 }
 
 // RequestCallbackAnswer retrieves the answer for a message button.
@@ -781,7 +781,7 @@ func (a *Client) RequestCallbackAnswer(chat any, messageID int32, data []byte) (
 		return CallbackResponse{}, err
 	}
 	defer cancel()
-	return callbackResultConvenience(a.RequestCallbackAnswerContext(ctx, peer, messageID, data, false))
+	return callbackResultConvenience(a.requestCallbackAnswerContext(ctx, peer, messageID, data, false))
 }
 
 // GetActiveSessions returns this account's active authorizations.
@@ -791,7 +791,7 @@ func (a *Client) GetActiveSessions() ([]Session, error) {
 		return nil, err
 	}
 	defer cancel()
-	return sessionResultConvenience(a.GetActiveSessionsContext(ctx))
+	return sessionResultConvenience(a.getActiveSessionsContext(ctx))
 }
 
 // TerminateSession revokes another authorization by its session hash.
@@ -801,7 +801,7 @@ func (a *Client) TerminateSession(hash int64) error {
 		return err
 	}
 	defer cancel()
-	return a.TerminateSessionContext(ctx, hash)
+	return a.terminateSessionContext(ctx, hash)
 }
 
 // TerminateAllOtherSessions revokes every authorization except this one.
@@ -811,7 +811,7 @@ func (a *Client) TerminateAllOtherSessions() error {
 		return err
 	}
 	defer cancel()
-	return a.TerminateAllOtherSessionsContext(ctx)
+	return a.terminateAllOtherSessionsContext(ctx)
 }
 
 // GetPasswordHint returns the account's two-step verification hint.
@@ -821,7 +821,7 @@ func (a *Client) GetPasswordHint() (*string, error) {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetPasswordHintContext(ctx)
+	return a.getPasswordHintContext(ctx)
 }
 
 // SendCode starts phone sign-in with default code settings.
@@ -831,7 +831,7 @@ func (a *Client) SendCode(phone string) (SentCode, error) {
 		return SentCode{}, err
 	}
 	defer cancel()
-	return sentCodeResultConvenience(a.SendCodeContext(ctx, phone, nil))
+	return sentCodeResultConvenience(a.sendCodeContext(ctx, phone, nil))
 }
 
 // SignIn submits a phone login code.
@@ -841,7 +841,7 @@ func (a *Client) SignIn(phone, hash, code string) (AuthResult, error) {
 		return AuthResult{}, err
 	}
 	defer cancel()
-	return authResultConvenience(a.SignInContext(ctx, phone, hash, code))
+	return authResultConvenience(a.signInContext(ctx, phone, hash, code))
 }
 
 // SignInBot authorizes using a bot token.
@@ -851,7 +851,7 @@ func (a *Client) SignInBot(token string) (AuthResult, error) {
 		return AuthResult{}, err
 	}
 	defer cancel()
-	return authResultConvenience(a.SignInBotContext(ctx, token))
+	return authResultConvenience(a.signInBotContext(ctx, token))
 }
 
 // CheckPassword completes sign-in when two-step verification is enabled.
@@ -861,7 +861,7 @@ func (a *Client) CheckPassword(password string) (AuthResult, error) {
 		return AuthResult{}, err
 	}
 	defer cancel()
-	return authResultConvenience(a.CheckPasswordContext(ctx, password))
+	return authResultConvenience(a.checkPasswordContext(ctx, password))
 }
 
 // ChatRestrictions expresses banned actions in plain Go terms. The zero value
@@ -897,7 +897,7 @@ func (a *Client) SetChatPermissions(chat any, restrictions ChatRestrictions) (*A
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SetChatPermissionsContext(ctx, peer, restrictions.bannedRights()))
+	return actionResultConvenience(a.setChatPermissionsContext(ctx, peer, restrictions.bannedRights()))
 }
 
 // RestrictChatMember applies restrictions to one member.
@@ -907,11 +907,11 @@ func (a *Client) RestrictChatMember(chat, member any, restrictions ChatRestricti
 		return nil, err
 	}
 	defer cancel()
-	participant, err := a.ResolvePeerContext(ctx, unwrapTarget(member))
+	participant, err := a.resolvePeerContext(ctx, unwrapTarget(member))
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.RestrictChatMemberContext(ctx, peer, participant, restrictions.bannedRights()))
+	return actionResultConvenience(a.restrictChatMemberContext(ctx, peer, participant, restrictions.bannedRights()))
 }
 
 // SearchGlobal starts a global message search with a common page size.
@@ -928,7 +928,7 @@ func (a *Client) SearchGlobal(query string, limit ...int32) (MessagePage, error)
 		return MessagePage{}, err
 	}
 	defer cancel()
-	return messagePageResultConvenience(a.SearchGlobalContext(ctx, GlobalSearchOptions{Query: query, Limit: pageSize}))
+	return messagePageResultConvenience(a.searchGlobalContext(ctx, GlobalSearchOptions{Query: query, Limit: pageSize}))
 }
 
 // GetCommonChats lists shared groups and channels for a user target.
@@ -971,7 +971,7 @@ func (a *Client) AddContact(user any, firstName, lastName, phone string, sharePh
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.AddContactContext(ctx, input, firstName, lastName, phone, sharePhone))
+	return actionResultConvenience(a.addContactContext(ctx, input, firstName, lastName, phone, sharePhone))
 }
 
 // DeleteContacts removes selected user targets from the contact list.
@@ -988,7 +988,7 @@ func (a *Client) DeleteContacts(users ...any) (*ActionResult, error) {
 			return nil, err
 		}
 	}
-	return actionResultConvenience(a.DeleteContactsContext(ctx, inputs))
+	return actionResultConvenience(a.deleteContactsContext(ctx, inputs))
 }
 
 // SetProfile updates all three account profile text fields.
@@ -998,7 +998,7 @@ func (a *Client) SetProfile(firstName, lastName, about string) (*User, error) {
 		return nil, err
 	}
 	defer cancel()
-	return userResultConvenience(a.UpdateProfile(ctx, ProfileEdit{FirstName: &firstName, LastName: &lastName, About: &about}))
+	return userResultConvenience(a.updateProfile(ctx, ProfileEdit{FirstName: &firstName, LastName: &lastName, About: &about}))
 }
 
 // SetBirthdate sets a birthday. Omit year for a birthday without a year.
@@ -1016,7 +1016,7 @@ func (a *Client) SetBirthdate(day, month int32, year ...int32) error {
 		return err
 	}
 	defer cancel()
-	return a.SetBirthdateContext(ctx, birthday)
+	return a.setBirthdateContext(ctx, birthday)
 }
 
 // ClearBirthdate removes the current account's birthday.
@@ -1026,7 +1026,7 @@ func (a *Client) ClearBirthdate() error {
 		return err
 	}
 	defer cancel()
-	return a.SetBirthdateContext(ctx, nil)
+	return a.setBirthdateContext(ctx, nil)
 }
 
 // InviteSettings uses ordinary durations and values for creating an invite.
@@ -1071,7 +1071,7 @@ func (a *Client) CreateInviteLink(chat any, settings ...InviteSettings) (InviteL
 		return InviteLink{}, err
 	}
 	defer cancel()
-	return inviteLinkResultConvenience(a.CreateChatInviteLinkContext(ctx, peer, input))
+	return inviteLinkResultConvenience(a.createChatInviteLinkContext(ctx, peer, input))
 }
 
 // InlineSearchOptions contains only common inline-query pagination and location.
@@ -1112,7 +1112,7 @@ func (a *Client) SendWebAppCustomRequest(bot any, method, jsonParams string) (st
 	if err != nil {
 		return "", err
 	}
-	value, err := a.SendWebAppCustomRequestContext(ctx, user, method, &schema.CDataJSON{Data: jsonParams})
+	value, err := a.sendWebAppCustomRequestContext(ctx, user, method, &schema.CDataJSON{Data: jsonParams})
 	if err != nil {
 		return "", err
 	}
@@ -1134,7 +1134,7 @@ func (a *Client) AnswerCallbackQuery(queryID int64, text string, alert bool) err
 		answer.Text = &text
 	}
 	answer.Alert = alert
-	return a.AnswerCallbackQueryContext(ctx, queryID, answer)
+	return a.answerCallbackQueryContext(ctx, queryID, answer)
 }
 
 // AnswerInlineQuery publishes inline results without pointer-heavy optional values.
@@ -1151,7 +1151,7 @@ func (a *Client) AnswerInlineQuery(queryID int64, results []schema.TInputBotInli
 		return err
 	}
 	defer cancel()
-	return a.AnswerInlineQueryContext(ctx, queryID, results, cache, false, false, nil, nil)
+	return a.answerInlineQueryContext(ctx, queryID, results, cache, false, false, nil, nil)
 }
 
 // AnswerGuestQuery returns one inline result to a guest-chat query.
@@ -1161,7 +1161,7 @@ func (a *Client) AnswerGuestQuery(queryID int64, result schema.TInputBotInlineRe
 		return "", err
 	}
 	defer cancel()
-	return inputInlineIDResultConvenience(a.AnswerGuestQueryContext(ctx, queryID, result))
+	return inputInlineIDResultConvenience(a.answerGuestQueryContext(ctx, queryID, result))
 }
 
 // AnswerWebAppQuery sends an inline result for a Web App query.
@@ -1171,7 +1171,7 @@ func (a *Client) AnswerWebAppQuery(queryID string, result schema.TInputBotInline
 		return MessageResult{}, err
 	}
 	defer cancel()
-	return webAppMessageResultConvenience(a.AnswerWebAppQueryContext(ctx, queryID, result))
+	return webAppMessageResultConvenience(a.answerWebAppQueryContext(ctx, queryID, result))
 }
 
 // EditStory updates a story using a simple peer target.
@@ -1181,7 +1181,7 @@ func (a *Client) EditStory(chat any, id int32, edit StoryEdit) (*ActionResult, e
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.EditStoryContext(ctx, peer, id, edit))
+	return actionResultConvenience(a.editStoryContext(ctx, peer, id, edit))
 }
 
 // ForwardStory republishes prepared media with a source-story reference.
@@ -1191,11 +1191,11 @@ func (a *Client) ForwardStory(to, from any, storyID int32, media schema.TInputMe
 		return nil, err
 	}
 	defer cancel()
-	source, err := a.ResolvePeerContext(ctx, unwrapTarget(from))
+	source, err := a.resolvePeerContext(ctx, unwrapTarget(from))
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.ForwardStoryContext(ctx, destination, source, storyID, media, options))
+	return actionResultConvenience(a.forwardStoryContext(ctx, destination, source, storyID, media, options))
 }
 
 // GetChats retrieves basic groups by Bot API numeric IDs.
@@ -1205,7 +1205,7 @@ func (a *Client) GetChats(ids ...int64) ([]Chat, error) {
 		return nil, err
 	}
 	defer cancel()
-	return chatListResultConvenience(a.GetChatsContext(ctx, ids))
+	return chatListResultConvenience(a.getChatsContext(ctx, ids))
 }
 
 // GetChannels retrieves channel targets by username, ID, or input peer.
@@ -1217,7 +1217,7 @@ func (a *Client) GetChannels(channels ...any) ([]Chat, error) {
 	defer cancel()
 	inputs := make([]schema.TInputChannel, len(channels))
 	for i, target := range channels {
-		peer, resolveErr := a.ResolvePeerContext(ctx, unwrapTarget(target))
+		peer, resolveErr := a.resolvePeerContext(ctx, unwrapTarget(target))
 		if resolveErr != nil {
 			return nil, resolveErr
 		}
@@ -1227,7 +1227,7 @@ func (a *Client) GetChannels(channels ...any) ([]Chat, error) {
 		}
 		inputs[i] = channel
 	}
-	return chatListResultConvenience(a.GetChannelsContext(ctx, inputs))
+	return chatListResultConvenience(a.getChannelsContext(ctx, inputs))
 }
 
 // CreateGroup creates a basic group from user targets.
@@ -1244,7 +1244,7 @@ func (a *Client) CreateGroup(title string, members ...any) ([]User, error) {
 			return nil, err
 		}
 	}
-	return invitedUsersResultConvenience(a.CreateGroupContext(ctx, title, users))
+	return invitedUsersResultConvenience(a.createGroupContext(ctx, title, users))
 }
 
 // CreateChannel creates a broadcast channel.
@@ -1254,7 +1254,7 @@ func (a *Client) CreateChannel(title, about string) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.CreateChannelContext(ctx, title, about))
+	return actionResultConvenience(a.createChannelContext(ctx, title, about))
 }
 
 // CreateSupergroup creates a supergroup, optionally with forum support.
@@ -1264,7 +1264,7 @@ func (a *Client) CreateSupergroup(title, about string, forum bool) (*ActionResul
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.CreateSupergroupContext(ctx, title, about, forum))
+	return actionResultConvenience(a.createSupergroupContext(ctx, title, about, forum))
 }
 
 // SetSlowMode sets the minimum seconds between messages in a group.
@@ -1274,7 +1274,7 @@ func (a *Client) SetSlowMode(chat any, seconds int32) (*ActionResult, error) {
 		return nil, err
 	}
 	defer cancel()
-	return actionResultConvenience(a.SetSlowModeContext(ctx, peer, seconds))
+	return actionResultConvenience(a.setSlowModeContext(ctx, peer, seconds))
 }
 
 // AdminPermissions describes the permissions granted to a chat administrator.
@@ -1308,5 +1308,5 @@ func (a *Client) PromoteChatMember(chat, member any, permissions AdminPermission
 	if err != nil {
 		return nil, err
 	}
-	return actionResultConvenience(a.PromoteChatMemberContext(ctx, peer, user, permissions.input(), value))
+	return actionResultConvenience(a.promoteChatMemberContext(ctx, peer, user, permissions.input(), value))
 }

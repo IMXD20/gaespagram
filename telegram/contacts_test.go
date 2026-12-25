@@ -28,24 +28,24 @@ func TestContactsAndPeerCache(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
-	if _, err := c.GetContactsContext(ctx, 0); err != nil {
+	if _, err := c.getContactsContext(ctx, 0); err != nil {
 		t.Fatal(err)
 	}
-	peer, err := c.ResolvePeerContext(ctx, int64(5))
+	peer, err := c.resolvePeerContext(ctx, int64(5))
 	if err != nil || peer.(*schema.CInputPeerUser).AccessHash != hash {
 		t.Fatalf("cached contact: %v %v", peer, err)
 	}
-	if _, err := c.ImportContacts(ctx, []Contact{{ClientID: 10, Phone: "+123", FirstName: "A"}}); err != nil {
+	if _, err := c.importContacts(ctx, []Contact{{ClientID: 10, Phone: "+123", FirstName: "A"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.ImportContacts(ctx, []Contact{{Phone: "+1", FirstName: "A"}, {Phone: "+2", FirstName: "B"}}); err == nil {
+	if _, err := c.importContacts(ctx, []Contact{{Phone: "+1", FirstName: "A"}, {Phone: "+2", FirstName: "B"}}); err == nil {
 		t.Fatal("duplicate IDs accepted")
 	}
 	user := &schema.CInputUser{UserId: 5, AccessHash: hash}
-	if _, err := c.AddContactContext(ctx, user, "A", "", "", false); err != nil {
+	if _, err := c.addContactContext(ctx, user, "A", "", "", false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.DeleteContactsContext(ctx, []schema.TInputUser{user}); err != nil {
+	if _, err := c.deleteContactsContext(ctx, []schema.TInputUser{user}); err != nil {
 		t.Fatal(err)
 	}
 }

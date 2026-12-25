@@ -30,7 +30,7 @@ func (c *Client) messagePage(ctx context.Context, request schema.Request) (schem
 }
 
 // SearchMessagesContext retrieves one page of matching messages in a chat.
-func (c *Client) SearchMessagesContext(ctx context.Context, peer schema.TInputPeer, search MessageSearch) (schema.TMessagesMessages, error) {
+func (c *Client) searchMessagesContext(ctx context.Context, peer schema.TInputPeer, search MessageSearch) (schema.TMessagesMessages, error) {
 	if peer == nil || search.Limit <= 0 || search.OffsetID < 0 || search.MinDate < 0 || search.MaxDate < 0 {
 		return nil, errors.New("telegram: invalid message search")
 	}
@@ -55,7 +55,7 @@ type GlobalSearchOptions struct {
 }
 
 // SearchGlobalContext retrieves one page of global message search results.
-func (c *Client) SearchGlobalContext(ctx context.Context, search GlobalSearchOptions) (schema.TMessagesMessages, error) {
+func (c *Client) searchGlobalContext(ctx context.Context, search GlobalSearchOptions) (schema.TMessagesMessages, error) {
 	if search.Limit <= 0 || search.OffsetID < 0 || search.MinDate < 0 || search.MaxDate < 0 {
 		return nil, errors.New("telegram: invalid global search")
 	}
@@ -70,7 +70,7 @@ func (c *Client) SearchGlobalContext(ctx context.Context, search GlobalSearchOpt
 }
 
 // GetDiscussionRepliesContext retrieves a page of replies for a message.
-func (c *Client) GetDiscussionRepliesContext(ctx context.Context, peer schema.TInputPeer, messageID, offsetID, limit int32) (schema.TMessagesMessages, error) {
+func (c *Client) getDiscussionRepliesContext(ctx context.Context, peer schema.TInputPeer, messageID, offsetID, limit int32) (schema.TMessagesMessages, error) {
 	if peer == nil || messageID <= 0 || offsetID < 0 || limit <= 0 {
 		return nil, errors.New("telegram: invalid discussion query")
 	}
@@ -78,7 +78,7 @@ func (c *Client) GetDiscussionRepliesContext(ctx context.Context, peer schema.TI
 }
 
 // GetDiscussionMessageContext resolves the discussion message associated with a post.
-func (c *Client) GetDiscussionMessageContext(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TMessagesDiscussionMessage, error) {
+func (c *Client) getDiscussionMessageContext(ctx context.Context, peer schema.TInputPeer, messageID int32) (schema.TMessagesDiscussionMessage, error) {
 	if peer == nil || messageID <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}
@@ -94,7 +94,7 @@ func (c *Client) GetDiscussionMessageContext(ctx context.Context, peer schema.TI
 }
 
 // ViewMessagesContext gets view counts and optionally records the messages as viewed.
-func (c *Client) ViewMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, increment bool) (schema.TMessagesMessageViews, error) {
+func (c *Client) viewMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, increment bool) (schema.TMessagesMessageViews, error) {
 	if peer == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: peer and message IDs are required")
 	}

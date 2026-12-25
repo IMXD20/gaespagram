@@ -9,7 +9,7 @@ import (
 )
 
 // GetActiveSessionsContext returns Telegram's current account authorization list.
-func (c *Client) GetActiveSessionsContext(ctx context.Context) (schema.TAccountAuthorizations, error) {
+func (c *Client) getActiveSessionsContext(ctx context.Context) (schema.TAccountAuthorizations, error) {
 	value, err := c.Invoke(ctx, &schema.FAccountGetAuthorizations{})
 	if err != nil {
 		return nil, err
@@ -22,7 +22,7 @@ func (c *Client) GetActiveSessionsContext(ctx context.Context) (schema.TAccountA
 }
 
 // TerminateSessionContext revokes another authorization by its Telegram hash.
-func (c *Client) TerminateSessionContext(ctx context.Context, hash int64) error {
+func (c *Client) terminateSessionContext(ctx context.Context, hash int64) error {
 	if hash == 0 {
 		return errors.New("telegram: session hash is required")
 	}
@@ -30,13 +30,13 @@ func (c *Client) TerminateSessionContext(ctx context.Context, hash int64) error 
 }
 
 // TerminateAllOtherSessionsContext revokes every other account authorization.
-func (c *Client) TerminateAllOtherSessionsContext(ctx context.Context) error {
+func (c *Client) terminateAllOtherSessionsContext(ctx context.Context) error {
 	return c.invokeAccepted(ctx, &schema.FAuthResetAuthorizations{})
 }
 
 // GetPasswordHint retrieves the account's two-step verification hint.
 // A nil hint means Telegram did not supply one.
-func (c *Client) GetPasswordHintContext(ctx context.Context) (*string, error) {
+func (c *Client) getPasswordHintContext(ctx context.Context) (*string, error) {
 	value, err := c.Invoke(ctx, &schema.FAccountGetPassword{})
 	if err != nil {
 		return nil, err
@@ -49,7 +49,7 @@ func (c *Client) GetPasswordHintContext(ctx context.Context) (*string, error) {
 }
 
 // AcceptTermsOfService accepts the exact terms identifier returned by Telegram.
-func (c *Client) AcceptTermsOfService(ctx context.Context, id schema.TDataJSON) error {
+func (c *Client) acceptTermsOfService(ctx context.Context, id schema.TDataJSON) error {
 	if id == nil {
 		return errors.New("telegram: terms identifier is required")
 	}

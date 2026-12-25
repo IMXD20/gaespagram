@@ -54,29 +54,29 @@ func TestUserDialogAndChatMethods(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx := context.Background()
-	if user, err := c.GetMeContext(ctx); err != nil || user.Id != 1 {
+	if user, err := c.getMeContext(ctx); err != nil || user.Id != 1 {
 		t.Fatalf("self: %v %v", user, err)
 	}
-	if _, err := c.GetDialogsContext(ctx, DialogOptions{Limit: 20}); err != nil {
+	if _, err := c.getDialogsContext(ctx, DialogOptions{Limit: 20}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetChatsContext(ctx, []int64{4}); err != nil {
+	if _, err := c.getChatsContext(ctx, []int64{4}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetChannelsContext(ctx, []schema.TInputChannel{&schema.CInputChannel{ChannelId: 5}}); err != nil {
+	if _, err := c.getChannelsContext(ctx, []schema.TInputChannel{&schema.CInputChannel{ChannelId: 5}}); err != nil {
 		t.Fatal(err)
 	}
 	channel := &schema.CInputPeerChannel{ChannelId: 5}
-	if _, err := c.JoinChatContext(ctx, channel); err != nil {
+	if _, err := c.joinChatContext(ctx, channel); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.LeaveChatContext(ctx, channel); err != nil {
+	if _, err := c.leaveChatContext(ctx, channel); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.LeaveChatContext(ctx, &schema.CInputPeerChat{ChatId: 4}); err != nil {
+	if _, err := c.leaveChatContext(ctx, &schema.CInputPeerChat{ChatId: 4}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.JoinChatContext(ctx, &schema.CInputPeerSelf{}); err == nil {
+	if _, err := c.joinChatContext(ctx, &schema.CInputPeerSelf{}); err == nil {
 		t.Fatal("accepted non-channel join")
 	}
 }

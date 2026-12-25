@@ -43,19 +43,19 @@ func TestSearchAndDiscussionMethods(t *testing.T) {
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
 	ctx, peer := context.Background(), &schema.CInputPeerSelf{}
-	if _, err := c.SearchMessagesContext(ctx, peer, MessageSearch{Query: "term", Limit: 10}); err != nil {
+	if _, err := c.searchMessagesContext(ctx, peer, MessageSearch{Query: "term", Limit: 10}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SearchGlobalContext(ctx, GlobalSearchOptions{Limit: 10}); err != nil {
+	if _, err := c.searchGlobalContext(ctx, GlobalSearchOptions{Limit: 10}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetDiscussionRepliesContext(ctx, peer, 7, 9, 10); err != nil {
+	if _, err := c.getDiscussionRepliesContext(ctx, peer, 7, 9, 10); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetDiscussionMessageContext(ctx, peer, 7); err != nil {
+	if _, err := c.getDiscussionMessageContext(ctx, peer, 7); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.ViewMessagesContext(ctx, peer, []int32{7}, true); err != nil {
+	if _, err := c.viewMessagesContext(ctx, peer, []int32{7}, true); err != nil {
 		t.Fatal(err)
 	}
 }

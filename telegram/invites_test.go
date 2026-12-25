@@ -49,25 +49,25 @@ func TestInviteMethods(t *testing.T) {
 	ctx := context.Background()
 	peer := &schema.CInputPeerChat{ChatId: 1}
 	title, no := "test", false
-	if _, err := c.CreateChatInviteLinkContext(ctx, peer, InviteOptions{Title: &title, RequestNeeded: true}); err != nil {
+	if _, err := c.createChatInviteLinkContext(ctx, peer, InviteOptions{Title: &title, RequestNeeded: true}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.EditChatInviteLink(ctx, peer, "link", InviteEditOptions{RequestNeeded: &no, Revoke: true}); err != nil {
+	if _, err := c.editChatInviteLink(ctx, peer, "link", InviteEditOptions{RequestNeeded: &no, Revoke: true}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.GetChatInviteLinkContext(ctx, peer, "link"); err != nil {
+	if _, err := c.getChatInviteLinkContext(ctx, peer, "link"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.DeleteChatInviteLinkContext(ctx, peer, "link"); err != nil {
+	if err := c.deleteChatInviteLinkContext(ctx, peer, "link"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.JoinChatByInviteContext(ctx, "abc"); err != nil {
+	if _, err := c.joinChatByInviteContext(ctx, "abc"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetChatJoinRequestContext(ctx, peer, &schema.CInputUser{UserId: 2}, true); err != nil {
+	if _, err := c.setChatJoinRequestContext(ctx, peer, &schema.CInputUser{UserId: 2}, true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.SetAllChatJoinRequestsContext(ctx, peer, nil, false); err != nil {
+	if _, err := c.setAllChatJoinRequestsContext(ctx, peer, nil, false); err != nil {
 		t.Fatal(err)
 	}
 }

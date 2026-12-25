@@ -30,7 +30,7 @@ func (c *Client) loginCredentials() error {
 
 // SendCode starts a phone login and returns Telegram's delivery details. A
 // successful response can also contain an existing authorization.
-func (c *Client) SendCodeContext(ctx context.Context, phone string, settings *schema.CCodeSettings) (schema.TAuthSentCode, error) {
+func (c *Client) sendCodeContext(ctx context.Context, phone string, settings *schema.CCodeSettings) (schema.TAuthSentCode, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -54,7 +54,7 @@ func (c *Client) SendCodeContext(ctx context.Context, phone string, settings *sc
 }
 
 // ResendCode requests the next available phone-code delivery method.
-func (c *Client) ResendCode(ctx context.Context, phone, hash string, reason *string) (schema.TAuthSentCode, error) {
+func (c *Client) resendCode(ctx context.Context, phone, hash string, reason *string) (schema.TAuthSentCode, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -66,14 +66,14 @@ func (c *Client) ResendCode(ctx context.Context, phone, hash string, reason *str
 	}
 	value, ok := result.(schema.TAuthSentCode)
 	if !ok {
-		return nil, fmt.Errorf("telegram: unexpected resendCode result %T", result)
+		return nil, fmt.Errorf("telegram: unexpected ResendCode result %T", result)
 	}
 	return value, nil
 }
 
 // SignIn submits a phone code. SESSION_PASSWORD_NEEDED indicates that
 // CheckPassword must be called to complete the login.
-func (c *Client) SignInContext(ctx context.Context, phone, hash, code string) (schema.TAuthAuthorization, error) {
+func (c *Client) signInContext(ctx context.Context, phone, hash, code string) (schema.TAuthAuthorization, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -83,7 +83,7 @@ func (c *Client) SignInContext(ctx context.Context, phone, hash, code string) (s
 }
 
 // SignInWithEmail submits Telegram's email verification for a phone login.
-func (c *Client) SignInWithEmail(ctx context.Context, phone, hash string, verification schema.TEmailVerification) (schema.TAuthAuthorization, error) {
+func (c *Client) signInWithEmail(ctx context.Context, phone, hash string, verification schema.TEmailVerification) (schema.TAuthAuthorization, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -107,7 +107,7 @@ func (c *Client) signIn(ctx context.Context, request schema.Request) (schema.TAu
 }
 
 // SignUp completes registration when sign-in returns authorizationSignUpRequired.
-func (c *Client) SignUp(ctx context.Context, phone, hash, firstName, lastName string) (schema.TAuthAuthorization, error) {
+func (c *Client) signUp(ctx context.Context, phone, hash, firstName, lastName string) (schema.TAuthAuthorization, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -117,7 +117,7 @@ func (c *Client) SignUp(ctx context.Context, phone, hash, firstName, lastName st
 }
 
 // SignInBotContext authorizes a bot using its BotFather token.
-func (c *Client) SignInBotContext(ctx context.Context, token string) (schema.TAuthAuthorization, error) {
+func (c *Client) signInBotContext(ctx context.Context, token string) (schema.TAuthAuthorization, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -130,7 +130,7 @@ func (c *Client) SignInBotContext(ctx context.Context, token string) (schema.TAu
 }
 
 // CheckPasswordContext completes login when Telegram requires a two-step password.
-func (c *Client) CheckPasswordContext(ctx context.Context, password string) (schema.TAuthAuthorization, error) {
+func (c *Client) checkPasswordContext(ctx context.Context, password string) (schema.TAuthAuthorization, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr
@@ -160,7 +160,7 @@ func (c *Client) CheckPasswordContext(ctx context.Context, password string) (sch
 }
 
 // LogOut removes the current authorization on Telegram.
-func (c *Client) LogOut(ctx context.Context) (schema.TAuthLoggedOut, error) {
+func (c *Client) logOut(ctx context.Context) (schema.TAuthLoggedOut, error) {
 	release, lockErr := c.lockAuth(ctx)
 	if lockErr != nil {
 		return nil, lockErr

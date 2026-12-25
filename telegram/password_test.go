@@ -100,7 +100,7 @@ func TestTwoStepLoginAgainstVerifier(t *testing.T) {
 		return nil, errors.New("unexpected request")
 	}
 	c := fakeOpen(t, 2, func(context.Context, mtproto.Options) (connection, error) { return f, nil })
-	if _, err := c.CheckPasswordContext(context.Background(), "test password"); err != nil {
+	if _, err := c.checkPasswordContext(context.Background(), "test password"); err != nil {
 		t.Fatal(err)
 	}
 	if attempts != 2 || !c.Authorized() {

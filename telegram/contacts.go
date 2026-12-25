@@ -17,7 +17,7 @@ type Contact struct {
 
 // GetContacts retrieves the account's contacts. A nonzero hash may return a
 // not-modified response, in which case the caller retains its previous data.
-func (c *Client) GetContactsContext(ctx context.Context, hash int64) (schema.TContactsContacts, error) {
+func (c *Client) getContactsContext(ctx context.Context, hash int64) (schema.TContactsContacts, error) {
 	epoch := c.peerEpoch()
 	value, err := c.Invoke(ctx, &schema.FContactsGetContacts{Hash: hash})
 	if err != nil {
@@ -34,7 +34,7 @@ func (c *Client) GetContactsContext(ctx context.Context, hash int64) (schema.TCo
 }
 
 // ImportContacts imports contacts and returns Telegram's matches and retry IDs.
-func (c *Client) ImportContacts(ctx context.Context, contacts []Contact) (schema.TContactsImportedContacts, error) {
+func (c *Client) importContacts(ctx context.Context, contacts []Contact) (schema.TContactsImportedContacts, error) {
 	if len(contacts) == 0 {
 		return nil, errors.New("telegram: contacts are required")
 	}
@@ -66,7 +66,7 @@ func (c *Client) ImportContacts(ctx context.Context, contacts []Contact) (schema
 }
 
 // AddContactContext adds an existing Telegram user to the account's contacts.
-func (c *Client) AddContactContext(ctx context.Context, user schema.TInputUser, firstName, lastName, phone string, sharePhone bool) (schema.TUpdates, error) {
+func (c *Client) addContactContext(ctx context.Context, user schema.TInputUser, firstName, lastName, phone string, sharePhone bool) (schema.TUpdates, error) {
 	if user == nil || firstName == "" {
 		return nil, errors.New("telegram: user and first name are required")
 	}
@@ -74,7 +74,7 @@ func (c *Client) AddContactContext(ctx context.Context, user schema.TInputUser, 
 }
 
 // DeleteContactsContext removes the supplied users from the account's contacts.
-func (c *Client) DeleteContactsContext(ctx context.Context, users []schema.TInputUser) (schema.TUpdates, error) {
+func (c *Client) deleteContactsContext(ctx context.Context, users []schema.TInputUser) (schema.TUpdates, error) {
 	if len(users) == 0 {
 		return nil, errors.New("telegram: users are required")
 	}

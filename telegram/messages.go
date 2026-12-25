@@ -21,7 +21,7 @@ type SendMessageOptions struct {
 // SendMessage sends text to an input peer. The returned updates are also
 // delivered to the client's update stream. A DeliveryError means the outcome
 // is unknown; blindly retrying can send the message twice.
-func (c *Client) SendMessageContext(ctx context.Context, peer schema.TInputPeer, text string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) sendMessageContext(ctx context.Context, peer schema.TInputPeer, text string, options *SendMessageOptions) (schema.TUpdates, error) {
 	if peer == nil || text == "" {
 		return nil, errors.New("telegram: peer and message text are required")
 	}
@@ -66,7 +66,7 @@ func inputChannel(peer schema.TInputPeer) (schema.TInputChannel, bool) {
 
 // GetMessages retrieves messages by ID from a peer. Channel IDs require the
 // channel-specific API; for other peers Telegram uses account-wide message IDs.
-func (c *Client) GetMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TMessagesMessages, error) {
+func (c *Client) getMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TMessagesMessages, error) {
 	if peer == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: peer and message IDs are required")
 	}
@@ -94,7 +94,7 @@ func (c *Client) GetMessagesContext(ctx context.Context, peer schema.TInputPeer,
 
 // GetChatHistory retrieves one history page. Pass the last message ID as
 // offsetID to continue, and use the response's concrete type for pagination.
-func (c *Client) GetChatHistory(ctx context.Context, peer schema.TInputPeer, offsetID, limit int32) (schema.TMessagesMessages, error) {
+func (c *Client) getChatHistory(ctx context.Context, peer schema.TInputPeer, offsetID, limit int32) (schema.TMessagesMessages, error) {
 	if peer == nil || offsetID < 0 || limit <= 0 {
 		return nil, errors.New("telegram: invalid history parameters")
 	}
@@ -110,7 +110,7 @@ func (c *Client) GetChatHistory(ctx context.Context, peer schema.TInputPeer, off
 }
 
 // EditMessageTextContext replaces the text of an existing message.
-func (c *Client) EditMessageTextContext(ctx context.Context, peer schema.TInputPeer, id int32, text string) (schema.TUpdates, error) {
+func (c *Client) editMessageTextContext(ctx context.Context, peer schema.TInputPeer, id int32, text string) (schema.TUpdates, error) {
 	if peer == nil || id <= 0 || text == "" {
 		return nil, errors.New("telegram: peer, positive message ID and text are required")
 	}
@@ -127,7 +127,7 @@ func (c *Client) EditMessageTextContext(ctx context.Context, peer schema.TInputP
 
 // DeleteMessages deletes messages. Revoke controls deletion for both parties
 // in ordinary chats; channel deletion is always applied to the channel.
-func (c *Client) DeleteMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, revoke bool) (schema.TMessagesAffectedMessages, error) {
+func (c *Client) deleteMessagesContext(ctx context.Context, peer schema.TInputPeer, ids []int32, revoke bool) (schema.TMessagesAffectedMessages, error) {
 	if peer == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: peer and message IDs are required")
 	}
@@ -152,7 +152,7 @@ func (c *Client) DeleteMessagesContext(ctx context.Context, peer schema.TInputPe
 }
 
 // ReadChatHistory marks messages through maxID as read; zero means the latest.
-func (c *Client) ReadChatHistory(ctx context.Context, peer schema.TInputPeer, maxID int32) error {
+func (c *Client) readChatHistory(ctx context.Context, peer schema.TInputPeer, maxID int32) error {
 	if peer == nil || maxID < 0 {
 		return errors.New("telegram: invalid read-history parameters")
 	}
@@ -184,7 +184,7 @@ type ForwardOptions struct {
 
 // ForwardMessages forwards messages in the order supplied. As with other
 // mutating RPCs, a DeliveryError leaves the outcome unknown.
-func (c *Client) ForwardMessagesContext(ctx context.Context, from, to schema.TInputPeer, ids []int32, options *ForwardOptions) (schema.TUpdates, error) {
+func (c *Client) forwardMessagesContext(ctx context.Context, from, to schema.TInputPeer, ids []int32, options *ForwardOptions) (schema.TUpdates, error) {
 	if from == nil || to == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: source, destination and message IDs are required")
 	}
@@ -211,7 +211,7 @@ func (c *Client) ForwardMessagesContext(ctx context.Context, from, to schema.TIn
 
 // SetReaction replaces the account's reactions on a message. An empty slice
 // removes reactions; reaction values may represent emoji or custom emoji.
-func (c *Client) SetReactionContext(ctx context.Context, peer schema.TInputPeer, id int32, reactions []schema.TReaction, big bool) (schema.TUpdates, error) {
+func (c *Client) setReactionContext(ctx context.Context, peer schema.TInputPeer, id int32, reactions []schema.TReaction, big bool) (schema.TUpdates, error) {
 	if peer == nil || id <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}
@@ -227,7 +227,7 @@ func (c *Client) SetReactionContext(ctx context.Context, peer schema.TInputPeer,
 }
 
 // SendChatActionContext sends a typing, upload, cancel or other Telegram action.
-func (c *Client) SendChatActionContext(ctx context.Context, peer schema.TInputPeer, action schema.TSendMessageAction, topicID *int32) error {
+func (c *Client) sendChatActionContext(ctx context.Context, peer schema.TInputPeer, action schema.TSendMessageAction, topicID *int32) error {
 	if peer == nil || action == nil || (topicID != nil && *topicID <= 0) {
 		return errors.New("telegram: invalid chat action")
 	}
@@ -242,7 +242,7 @@ func (c *Client) SendChatActionContext(ctx context.Context, peer schema.TInputPe
 }
 
 // PinMessageContext pins a message. Silent suppresses pin notifications when allowed.
-func (c *Client) PinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32, silent bool) (schema.TUpdates, error) {
+func (c *Client) pinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32, silent bool) (schema.TUpdates, error) {
 	if peer == nil || id <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}
@@ -250,7 +250,7 @@ func (c *Client) PinMessageContext(ctx context.Context, peer schema.TInputPeer, 
 }
 
 // UnpinMessageContext unpins the specified message.
-func (c *Client) UnpinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32) (schema.TUpdates, error) {
+func (c *Client) unpinMessageContext(ctx context.Context, peer schema.TInputPeer, id int32) (schema.TUpdates, error) {
 	if peer == nil || id <= 0 {
 		return nil, errors.New("telegram: peer and positive message ID are required")
 	}

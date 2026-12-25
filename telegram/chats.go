@@ -9,7 +9,7 @@ import (
 )
 
 // GetUsers retrieves the supplied users in Telegram's response format.
-func (c *Client) GetUsers(ctx context.Context, users []schema.TInputUser) ([]schema.TUser, error) {
+func (c *Client) getUsers(ctx context.Context, users []schema.TInputUser) ([]schema.TUser, error) {
 	if len(users) == 0 {
 		return nil, errors.New("telegram: at least one user is required")
 	}
@@ -32,8 +32,8 @@ func (c *Client) GetUsers(ctx context.Context, users []schema.TInputUser) ([]sch
 }
 
 // GetMeContext returns the currently authorized user or bot.
-func (c *Client) GetMeContext(ctx context.Context) (*schema.CUser, error) {
-	users, err := c.GetUsers(ctx, []schema.TInputUser{&schema.CInputUserSelf{}})
+func (c *Client) getMeContext(ctx context.Context) (*schema.CUser, error) {
+	users, err := c.getUsers(ctx, []schema.TInputUser{&schema.CInputUserSelf{}})
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ type DialogOptions struct {
 
 // GetDialogs fetches one page; Telegram's response includes the peer objects
 // needed to construct the next page's offsets.
-func (c *Client) GetDialogsContext(ctx context.Context, options DialogOptions) (schema.TMessagesDialogs, error) {
+func (c *Client) getDialogsContext(ctx context.Context, options DialogOptions) (schema.TMessagesDialogs, error) {
 	if options.Limit <= 0 || options.OffsetID < 0 || options.OffsetDate < 0 {
 		return nil, errors.New("telegram: invalid dialog pagination")
 	}
@@ -89,7 +89,7 @@ func (c *Client) GetDialogsContext(ctx context.Context, options DialogOptions) (
 }
 
 // GetChatsContext retrieves basic groups by ID, returning Telegram's chats response.
-func (c *Client) GetChatsContext(ctx context.Context, ids []int64) (schema.TMessagesChats, error) {
+func (c *Client) getChatsContext(ctx context.Context, ids []int64) (schema.TMessagesChats, error) {
 	if len(ids) == 0 {
 		return nil, errors.New("telegram: chat IDs are required")
 	}
@@ -116,7 +116,7 @@ func (c *Client) GetChatsContext(ctx context.Context, ids []int64) (schema.TMess
 }
 
 // GetChannelsContext retrieves channels or supergroups using input channel references.
-func (c *Client) GetChannelsContext(ctx context.Context, channels []schema.TInputChannel) (schema.TMessagesChats, error) {
+func (c *Client) getChannelsContext(ctx context.Context, channels []schema.TInputChannel) (schema.TMessagesChats, error) {
 	if len(channels) == 0 {
 		return nil, errors.New("telegram: channels are required")
 	}
@@ -158,7 +158,7 @@ func (c *Client) rememberPeerChats(epoch chan struct{}, chats []schema.TChat) {
 }
 
 // JoinChatContext joins a public channel or supergroup given its input peer.
-func (c *Client) JoinChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error) {
+func (c *Client) joinChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error) {
 	channel, ok := inputChannel(peer)
 	if !ok {
 		return nil, errors.New("telegram: joining requires a channel peer")
@@ -175,7 +175,7 @@ func (c *Client) JoinChatContext(ctx context.Context, peer schema.TInputPeer) (s
 }
 
 // LeaveChatContext leaves a basic group, supergroup or channel.
-func (c *Client) LeaveChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error) {
+func (c *Client) leaveChatContext(ctx context.Context, peer schema.TInputPeer) (schema.TUpdates, error) {
 	var request schema.Request
 	if channel, ok := inputChannel(peer); ok {
 		request = &schema.FChannelsLeaveChannel{Channel: channel}

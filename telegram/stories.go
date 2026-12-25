@@ -20,7 +20,7 @@ type StoryOptions struct {
 }
 
 // PostStoryContext publishes prepared media to a user or channel story.
-func (c *Client) PostStoryContext(ctx context.Context, peer schema.TInputPeer, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
+func (c *Client) postStoryContext(ctx context.Context, peer schema.TInputPeer, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
 	if peer == nil || media == nil || len(options.Privacy) == 0 || (options.Period != nil && *options.Period <= 0) {
 		return nil, errors.New("telegram: invalid story parameters")
 	}
@@ -49,7 +49,7 @@ type StoryEdit struct {
 }
 
 // EditStoryContext changes the supplied fields of an existing story.
-func (c *Client) EditStoryContext(ctx context.Context, peer schema.TInputPeer, id int32, edit StoryEdit) (schema.TUpdates, error) {
+func (c *Client) editStoryContext(ctx context.Context, peer schema.TInputPeer, id int32, edit StoryEdit) (schema.TUpdates, error) {
 	if peer == nil || id <= 0 {
 		return nil, errors.New("telegram: peer and positive story ID are required")
 	}
@@ -61,7 +61,7 @@ func (c *Client) EditStoryContext(ctx context.Context, peer schema.TInputPeer, i
 }
 
 // DeleteStoriesContext deletes the supplied story IDs and returns Telegram's result IDs.
-func (c *Client) DeleteStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) ([]int32, error) {
+func (c *Client) deleteStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) ([]int32, error) {
 	if peer == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: peer and story IDs are required")
 	}
@@ -82,7 +82,7 @@ func (c *Client) DeleteStoriesContext(ctx context.Context, peer schema.TInputPee
 }
 
 // GetStoriesContext retrieves specific stories for a peer.
-func (c *Client) GetStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TStoriesStories, error) {
+func (c *Client) getStoriesContext(ctx context.Context, peer schema.TInputPeer, ids []int32) (schema.TStoriesStories, error) {
 	if peer == nil || len(ids) == 0 {
 		return nil, errors.New("telegram: peer and story IDs are required")
 	}
@@ -103,7 +103,7 @@ func (c *Client) GetStoriesContext(ctx context.Context, peer schema.TInputPeer, 
 }
 
 // GetChatActiveStoriesContext retrieves a peer's active stories.
-func (c *Client) GetChatActiveStoriesContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesPeerStories, error) {
+func (c *Client) getChatActiveStoriesContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesPeerStories, error) {
 	if peer == nil {
 		return nil, errors.New("telegram: peer is required")
 	}
@@ -119,7 +119,7 @@ func (c *Client) GetChatActiveStoriesContext(ctx context.Context, peer schema.TI
 }
 
 // CanPostStoryContext asks Telegram for the peer's current story posting allowance.
-func (c *Client) CanPostStoryContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesCanSendStoryCount, error) {
+func (c *Client) canPostStoryContext(ctx context.Context, peer schema.TInputPeer) (schema.TStoriesCanSendStoryCount, error) {
 	if peer == nil {
 		return nil, errors.New("telegram: peer is required")
 	}

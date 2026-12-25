@@ -9,7 +9,7 @@ import (
 )
 
 // CreateGroupContext creates a basic group and returns invite results and updates.
-func (c *Client) CreateGroupContext(ctx context.Context, title string, users []schema.TInputUser) (schema.TMessagesInvitedUsers, error) {
+func (c *Client) createGroupContext(ctx context.Context, title string, users []schema.TInputUser) (schema.TMessagesInvitedUsers, error) {
 	if title == "" || len(users) == 0 {
 		return nil, errors.New("telegram: title and users are required")
 	}
@@ -30,7 +30,7 @@ func (c *Client) CreateGroupContext(ctx context.Context, title string, users []s
 }
 
 // CreateChannelContext creates a broadcast channel.
-func (c *Client) CreateChannelContext(ctx context.Context, title, about string) (schema.TUpdates, error) {
+func (c *Client) createChannelContext(ctx context.Context, title, about string) (schema.TUpdates, error) {
 	if title == "" {
 		return nil, errors.New("telegram: title is required")
 	}
@@ -38,7 +38,7 @@ func (c *Client) CreateChannelContext(ctx context.Context, title, about string) 
 }
 
 // CreateSupergroupContext creates a supergroup, optionally with forum topics enabled.
-func (c *Client) CreateSupergroupContext(ctx context.Context, title, about string, forum bool) (schema.TUpdates, error) {
+func (c *Client) createSupergroupContext(ctx context.Context, title, about string, forum bool) (schema.TUpdates, error) {
 	if title == "" {
 		return nil, errors.New("telegram: title is required")
 	}
@@ -46,7 +46,7 @@ func (c *Client) CreateSupergroupContext(ctx context.Context, title, about strin
 }
 
 // SetChatTitleContext changes a basic group, supergroup or channel title.
-func (c *Client) SetChatTitleContext(ctx context.Context, peer schema.TInputPeer, title string) (schema.TUpdates, error) {
+func (c *Client) setChatTitleContext(ctx context.Context, peer schema.TInputPeer, title string) (schema.TUpdates, error) {
 	if title == "" {
 		return nil, errors.New("telegram: title is required")
 	}
@@ -60,7 +60,7 @@ func (c *Client) SetChatTitleContext(ctx context.Context, peer schema.TInputPeer
 }
 
 // SetChatDescriptionContext updates a group's or channel's description.
-func (c *Client) SetChatDescriptionContext(ctx context.Context, peer schema.TInputPeer, about string) error {
+func (c *Client) setChatDescriptionContext(ctx context.Context, peer schema.TInputPeer, about string) error {
 	if peer == nil {
 		return errors.New("telegram: peer is required")
 	}
@@ -68,7 +68,7 @@ func (c *Client) SetChatDescriptionContext(ctx context.Context, peer schema.TInp
 }
 
 // SetChatUsernameContext changes a channel or supergroup username; empty removes it.
-func (c *Client) SetChatUsernameContext(ctx context.Context, peer schema.TInputPeer, username string) error {
+func (c *Client) setChatUsernameContext(ctx context.Context, peer schema.TInputPeer, username string) error {
 	channel, ok := inputChannel(peer)
 	if !ok {
 		return errors.New("telegram: channel peer is required")
@@ -77,7 +77,7 @@ func (c *Client) SetChatUsernameContext(ctx context.Context, peer schema.TInputP
 }
 
 // SetChatPermissionsContext sets default banned rights for a group or channel.
-func (c *Client) SetChatPermissionsContext(ctx context.Context, peer schema.TInputPeer, rights schema.TChatBannedRights) (schema.TUpdates, error) {
+func (c *Client) setChatPermissionsContext(ctx context.Context, peer schema.TInputPeer, rights schema.TChatBannedRights) (schema.TUpdates, error) {
 	if peer == nil || rights == nil {
 		return nil, errors.New("telegram: peer and rights are required")
 	}
@@ -85,7 +85,7 @@ func (c *Client) SetChatPermissionsContext(ctx context.Context, peer schema.TInp
 }
 
 // SetSlowModeContext changes the delay between messages in a supergroup.
-func (c *Client) SetSlowModeContext(ctx context.Context, peer schema.TInputPeer, seconds int32) (schema.TUpdates, error) {
+func (c *Client) setSlowModeContext(ctx context.Context, peer schema.TInputPeer, seconds int32) (schema.TUpdates, error) {
 	channel, ok := inputChannel(peer)
 	if !ok || seconds < 0 {
 		return nil, errors.New("telegram: invalid slow mode")
@@ -94,7 +94,7 @@ func (c *Client) SetSlowModeContext(ctx context.Context, peer schema.TInputPeer,
 }
 
 // PromoteChatMemberContext sets channel administrator rights and optional rank.
-func (c *Client) PromoteChatMemberContext(ctx context.Context, peer schema.TInputPeer, user schema.TInputUser, rights schema.TChatAdminRights, rank *string) (schema.TUpdates, error) {
+func (c *Client) promoteChatMemberContext(ctx context.Context, peer schema.TInputPeer, user schema.TInputUser, rights schema.TChatAdminRights, rank *string) (schema.TUpdates, error) {
 	channel, ok := inputChannel(peer)
 	if !ok || user == nil || rights == nil {
 		return nil, errors.New("telegram: channel, user and admin rights are required")
