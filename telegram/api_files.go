@@ -13,13 +13,17 @@ import (
 
 // SendPhotoFile uploads a local file as a photo without requiring the caller
 // to provide a context, byte count, or upload name.
-func (c *Client) SendPhotoFile(to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendPhotoFile(to any, path, caption string, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, err := c.requestContext()
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	defer cancel()
-	return c.SendPhotoFileContext(ctx, to, path, caption, options...)
+	updates, err := c.SendPhotoFileContext(ctx, to, path, caption, options...)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendPhotoFileContext sends a local photo with caller-controlled cancellation.
@@ -48,13 +52,17 @@ func (c *Client) SendPhotoFileContext(ctx context.Context, to any, path, caption
 }
 
 // SendDocumentFile uploads a local document and infers MIME type from extension.
-func (c *Client) SendDocumentFile(to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendDocumentFile(to any, path, caption string, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, err := c.requestContext()
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	defer cancel()
-	return c.SendDocumentFileContext(ctx, to, path, caption, options...)
+	updates, err := c.SendDocumentFileContext(ctx, to, path, caption, options...)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendDocumentFileContext sends a local document with caller-controlled cancellation.

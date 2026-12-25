@@ -83,11 +83,24 @@ func main() {
 ```
 
 This talks to the **MTProto API**, not Telegram's HTTP Bot API. Methods are called directly on `client`.
+High-level methods return package-owned Go values such as `User`, `Chat`, `Message`, `MessagePage`, and `MessageResult`, so application code can read familiar fields without decoding TL constructors. For example:
+
+```go
+me, err := client.GetMe()
+if err != nil { return err }
+fmt.Printf("%s (@%s)\n", me.FirstName, me.Username)
+
+page, err := client.GetHistory(telegram.Username("@example"), telegram.HistoryOptions{Limit: 20})
+if err != nil { return err }
+for _, message := range page.Items {
+    fmt.Println(message.ID, message.Text)
+}
+```
 
 ## Authentication and sessions
 
 - `SignInBot(token)` signs in a bot. `Authorized()` reports whether the client has an authorized session.
-- For a user account, call `SendCode(phone)`, inspect the returned `schema.TAuthSentCode`, and pass the phone code hash and received code to `SignIn(phone, hash, code)`. If Telegram requires two-step verification, use `CheckPassword(password)`. Account signup and email verification have separate methods.
+- For a user account, call `SendCode(phone)`, inspect the returned `telegram.SentCode`, and pass the phone code hash and received code to `SignIn(phone, hash, code)`. If Telegram requires two-step verification, use `CheckPassword(password)`. Account signup and email verification have separate methods.
 - `AuthFile` persists the authorization key and salt. An existing session is loaded and checked by `Open`; a restored state selects its saved test or production DC. The file contains sensitive key material in plaintext: restrict its permissions and keep it out of source control. `LogOut(ctx)` removes the configured auth file.
 - `GetActiveSessions()`, `TerminateSession(hash)`, and `TerminateAllOtherSessions()` manage account authorizations. Revoking other sessions is destructive.
 
@@ -119,7 +132,7 @@ if err := client.DeleteMessage("@example", messageID, true); err != nil { return
 
 Targets can be usernames, numeric IDs, or resolved TL peers. `telegram.Username(name)`, `telegram.PeerID(id)`, and `telegram.InputPeer(peer)` make the intended form explicit. User and channel numeric IDs require an access hash previously learned by the client, for example via a username lookup or a received entity; an unknown ID returns `telegram.ErrPeerNotCached`. Basic group IDs can be represented directly. See [telegram/peers.go](telegram/peers.go) for resolution rules.
 
-`SendMessage`, `GetHistory`, and many other methods return Telegram's generated TL result types when you need details beyond the simplified helpers. Other examples include `ForwardMessages`, `SendLocation`, `SendPoll`, `VotePoll`, `JoinChat`, `GetDialogs`, and `GetChatMembers`.
+The context-free convenience methods return package-owned Go values. Use their `Context` variants when you need caller-controlled cancellation or access to the full generated TL result. `Client.Invoke` remains the direct entry point for raw MTProto requests.
 
 ## Files and transfer workers
 

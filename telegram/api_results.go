@@ -58,7 +58,7 @@ func (a *Client) GetHistorySummaries(from any, options HistoryOptions) ([]Messag
 	if err != nil {
 		return nil, err
 	}
-	return SummarizeMessages(page), nil
+	return summarizeItems(page.Items), nil
 }
 
 // SearchMessageSummaries returns a plain view of one message search page.
@@ -67,5 +67,13 @@ func (a *Client) SearchMessageSummaries(from any, query string, limit ...int32) 
 	if err != nil {
 		return nil, err
 	}
-	return SummarizeMessages(page), nil
+	return summarizeItems(page.Items), nil
+}
+
+func summarizeItems(messages []Message) []MessageSummary {
+	out := make([]MessageSummary, len(messages))
+	for i, message := range messages {
+		out[i] = MessageSummary{ID: message.ID, Date: message.Date, Text: message.Text, Outgoing: message.Outgoing, Service: message.Service}
+	}
+	return out
 }

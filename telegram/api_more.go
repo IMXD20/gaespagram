@@ -23,7 +23,7 @@ type DialogPageOptions struct {
 }
 
 // GetDialogs returns one page with the common page size when omitted.
-func (a *Client) GetDialogs(options ...DialogPageOptions) (schema.TMessagesDialogs, error) {
+func (a *Client) GetDialogs(options ...DialogPageOptions) ([]Dialog, error) {
 	if len(options) > 1 {
 		return nil, errors.New("telegram: at most one dialog options value is allowed")
 	}
@@ -46,21 +46,21 @@ func (a *Client) GetDialogs(options ...DialogPageOptions) (schema.TMessagesDialo
 			return nil, err
 		}
 	}
-	return a.GetDialogsContext(ctx, DialogOptions{Limit: page.Limit, OffsetDate: page.OffsetDate, OffsetID: page.OffsetID, OffsetPeer: offset, FolderID: page.FolderID, ExcludePinned: page.ExcludePinned})
+	return dialogResultConvenience(a.GetDialogsContext(ctx, DialogOptions{Limit: page.Limit, OffsetDate: page.OffsetDate, OffsetID: page.OffsetID, OffsetPeer: offset, FolderID: page.FolderID, ExcludePinned: page.ExcludePinned}))
 }
 
 // GetMe returns the current account.
-func (a *Client) GetMe() (*schema.CUser, error) {
+func (a *Client) GetMe() (*User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetMeContext(ctx)
+	return userResultConvenience(a.GetMeContext(ctx))
 }
 
 // GetContacts returns the account's current contact list.
-func (a *Client) GetContacts(hash ...int64) (schema.TContactsContacts, error) {
+func (a *Client) GetContacts(hash ...int64) ([]User, error) {
 	if len(hash) > 1 {
 		return nil, errors.New("telegram: at most one contacts hash is allowed")
 	}
@@ -73,11 +73,11 @@ func (a *Client) GetContacts(hash ...int64) (schema.TContactsContacts, error) {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetContactsContext(ctx, value)
+	return usersResultConvenience(a.GetContactsContext(ctx, value))
 }
 
 // SendPoll sends a poll with the common defaults.
-func (a *Client) SendPoll(to any, question string, choices []string, poll ...PollOptions) (schema.TUpdates, error) {
+func (a *Client) SendPoll(to any, question string, choices []string, poll ...PollOptions) (*ActionResult, error) {
 	if len(poll) > 1 {
 		return nil, errors.New("telegram: at most one poll options value is allowed")
 	}
@@ -90,12 +90,12 @@ func (a *Client) SendPoll(to any, question string, choices []string, poll ...Pol
 		return nil, err
 	}
 	defer cancel()
-	return a.SendPollContext(ctx, peer, question, choices, settings, nil)
+	return actionResultConvenience(a.SendPollContext(ctx, peer, question, choices, settings, nil))
 }
 
 // VotePoll votes with zero-based indices for polls created by this client.
 // For other polls, use Client.VotePoll with Telegram's opaque option bytes.
-func (a *Client) VotePoll(to any, messageID int32, indexes ...int) (schema.TUpdates, error) {
+func (a *Client) VotePoll(to any, messageID int32, indexes ...int) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -108,11 +108,11 @@ func (a *Client) VotePoll(to any, messageID int32, indexes ...int) (schema.TUpda
 		}
 		options[i] = []byte{byte(index)}
 	}
-	return a.VotePollContext(ctx, peer, messageID, options)
+	return actionResultConvenience(a.VotePollContext(ctx, peer, messageID, options))
 }
 
 // React sets an emoji reaction without constructing a TL reaction object.
-func (a *Client) React(to any, messageID int32, emoji string) (schema.TUpdates, error) {
+func (a *Client) React(to any, messageID int32, emoji string) (*ActionResult, error) {
 	if emoji == "" {
 		return nil, errors.New("telegram: reaction emoji is required")
 	}
@@ -121,27 +121,27 @@ func (a *Client) React(to any, messageID int32, emoji string) (schema.TUpdates, 
 		return nil, err
 	}
 	defer cancel()
-	return a.SetReactionContext(ctx, peer, messageID, []schema.TReaction{&schema.CReactionEmoji{Emoticon: emoji}}, false)
+	return actionResultConvenience(a.SetReactionContext(ctx, peer, messageID, []schema.TReaction{&schema.CReactionEmoji{Emoticon: emoji}}, false))
 }
 
 // ClearReaction clears the current account's reaction.
-func (a *Client) ClearReaction(to any, messageID int32) (schema.TUpdates, error) {
+func (a *Client) ClearReaction(to any, messageID int32) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.DeleteMessageReaction(ctx, peer, messageID)
+	return actionResultConvenience(a.DeleteMessageReaction(ctx, peer, messageID))
 }
 
 // SetUsername changes the current account's username.
-func (a *Client) SetUsername(username string) (schema.TUser, error) {
+func (a *Client) SetUsername(username string) (*User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.SetUsernameContext(ctx, username)
+	return userResultConvenience(a.SetUsernameContext(ctx, username))
 }
 
 // UpdateStatus sets whether the current account is online.
@@ -155,9 +155,9 @@ func (a *Client) UpdateStatus(online bool) error {
 }
 
 // SearchMessages searches a target's messages with default page size when omitted.
-func (a *Client) SearchMessages(from any, query string, limit ...int32) (schema.TMessagesMessages, error) {
+func (a *Client) SearchMessages(from any, query string, limit ...int32) (MessagePage, error) {
 	if len(limit) > 1 {
-		return nil, errors.New("telegram: at most one search limit is allowed")
+		return MessagePage{}, errors.New("telegram: at most one search limit is allowed")
 	}
 	pageSize := int32(50)
 	if len(limit) == 1 {
@@ -165,14 +165,14 @@ func (a *Client) SearchMessages(from any, query string, limit ...int32) (schema.
 	}
 	ctx, cancel, peer, err := a.targetContext(from)
 	if err != nil {
-		return nil, err
+		return MessagePage{}, err
 	}
 	defer cancel()
-	return a.SearchMessagesContext(ctx, peer, MessageSearch{Query: query, Limit: pageSize})
+	return messagePageResultConvenience(a.SearchMessagesContext(ctx, peer, MessageSearch{Query: query, Limit: pageSize}))
 }
 
 // SendVideo sends video bytes to a target. Bind a context for larger uploads.
-func (a *Client) SendVideo(to any, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options ...MessageOptions) (schema.TUpdates, error) {
+func (a *Client) SendVideo(to any, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options ...MessageOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -182,11 +182,11 @@ func (a *Client) SendVideo(to any, source io.Reader, size int64, name, mimeType,
 	if err != nil {
 		return nil, err
 	}
-	return a.SendVideoContext(ctx, peer, source, size, name, mimeType, caption, video, low)
+	return actionResultConvenience(a.SendVideoContext(ctx, peer, source, size, name, mimeType, caption, video, low))
 }
 
 // SendAudio sends audio bytes to a target.
-func (a *Client) SendAudio(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (schema.TUpdates, error) {
+func (a *Client) SendAudio(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -196,11 +196,11 @@ func (a *Client) SendAudio(to any, source io.Reader, size int64, name, mimeType,
 	if err != nil {
 		return nil, err
 	}
-	return a.SendAudioContext(ctx, peer, source, size, name, mimeType, caption, audio, low)
+	return actionResultConvenience(a.SendAudioContext(ctx, peer, source, size, name, mimeType, caption, audio, low))
 }
 
 // SendVoice sends voice-message bytes to a target.
-func (a *Client) SendVoice(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (schema.TUpdates, error) {
+func (a *Client) SendVoice(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -210,11 +210,11 @@ func (a *Client) SendVoice(to any, source io.Reader, size int64, name, mimeType,
 	if err != nil {
 		return nil, err
 	}
-	return a.SendVoiceContext(ctx, peer, source, size, name, mimeType, caption, audio, low)
+	return actionResultConvenience(a.SendVoiceContext(ctx, peer, source, size, name, mimeType, caption, audio, low))
 }
 
 // SendSticker sends a sticker document to a target.
-func (a *Client) SendSticker(to any, sticker schema.TInputDocument, options ...MessageOptions) (schema.TUpdates, error) {
+func (a *Client) SendSticker(to any, sticker schema.TInputDocument, options ...MessageOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -224,11 +224,11 @@ func (a *Client) SendSticker(to any, sticker schema.TInputDocument, options ...M
 	if err != nil {
 		return nil, err
 	}
-	return a.SendStickerContext(ctx, peer, sticker, low)
+	return actionResultConvenience(a.SendStickerContext(ctx, peer, sticker, low))
 }
 
 // GetChatMember retrieves one participant using simple target references.
-func (a *Client) GetChatMember(chat, member any) (schema.TChannelsChannelParticipant, error) {
+func (a *Client) GetChatMember(chat, member any) (*ChatMember, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -238,7 +238,7 @@ func (a *Client) GetChatMember(chat, member any) (schema.TChannelsChannelPartici
 	if err != nil {
 		return nil, err
 	}
-	return a.GetChatMemberContext(ctx, peer, participant)
+	return chatMemberResultConvenience(a.GetChatMemberContext(ctx, peer, participant))
 }
 
 func (a *Client) resolveUser(ctx context.Context, ref any) (schema.TInputUser, error) {
@@ -257,7 +257,7 @@ func (a *Client) resolveUser(ctx context.Context, ref any) (schema.TInputUser, e
 }
 
 // GetUser retrieves a user by username, ID, self, or resolved input peer.
-func (a *Client) GetUser(ref any) (schema.TUser, error) {
+func (a *Client) GetUser(ref any) (*User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -274,11 +274,11 @@ func (a *Client) GetUser(ref any) (schema.TUser, error) {
 	if len(users) != 1 {
 		return nil, errors.New("telegram: expected one user")
 	}
-	return users[0], nil
+	return userFromTL(users[0]), nil
 }
 
 // GetFullUser retrieves full profile information by a simple user target.
-func (a *Client) GetFullUser(ref any) (schema.TUsersUserFull, error) {
+func (a *Client) GetFullUser(ref any) (*User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -288,11 +288,11 @@ func (a *Client) GetFullUser(ref any) (schema.TUsersUserFull, error) {
 	if err != nil {
 		return nil, err
 	}
-	return a.GetFullUserContext(ctx, user)
+	return fullUserResultConvenience(a.GetFullUserContext(ctx, user))
 }
 
 // AddChatMembers adds users named by usernames, IDs, or resolved peers.
-func (a *Client) AddChatMembers(chat any, members ...any) ([]schema.TMessagesInvitedUsers, error) {
+func (a *Client) AddChatMembers(chat any, members ...any) ([]ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -305,11 +305,11 @@ func (a *Client) AddChatMembers(chat any, members ...any) ([]schema.TMessagesInv
 			return nil, err
 		}
 	}
-	return a.AddChatMembersContext(ctx, peer, users)
+	return invitedResultsConvenience(a.AddChatMembersContext(ctx, peer, users))
 }
 
 // BanChatMember bans a user named by username, ID, or resolved peer.
-func (a *Client) BanChatMember(chat, member any, untilDate int32) (schema.TUpdates, error) {
+func (a *Client) BanChatMember(chat, member any, untilDate int32) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -319,11 +319,11 @@ func (a *Client) BanChatMember(chat, member any, untilDate int32) (schema.TUpdat
 	if err != nil {
 		return nil, err
 	}
-	return a.BanChatMemberContext(ctx, peer, user, untilDate)
+	return actionResultConvenience(a.BanChatMemberContext(ctx, peer, user, untilDate))
 }
 
 // UnbanChatMember lifts a ban from a user target.
-func (a *Client) UnbanChatMember(chat, member any) (schema.TUpdates, error) {
+func (a *Client) UnbanChatMember(chat, member any) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -333,17 +333,17 @@ func (a *Client) UnbanChatMember(chat, member any) (schema.TUpdates, error) {
 	if err != nil {
 		return nil, err
 	}
-	return a.UnbanChatMemberContext(ctx, peer, user)
+	return actionResultConvenience(a.UnbanChatMemberContext(ctx, peer, user))
 }
 
 // SetChatTitle changes a group's or channel's title.
-func (a *Client) SetChatTitle(chat any, title string) (schema.TUpdates, error) {
+func (a *Client) SetChatTitle(chat any, title string) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.SetChatTitleContext(ctx, peer, title)
+	return actionResultConvenience(a.SetChatTitleContext(ctx, peer, title))
 }
 
 // SetChatDescription changes a group's or channel's description.
@@ -377,9 +377,9 @@ func (a *Client) DeleteChat(chat any) error {
 }
 
 // CreateChatInviteLink creates an invite link with value options.
-func (a *Client) CreateChatInviteLink(chat any, options ...InviteOptions) (schema.TExportedChatInvite, error) {
+func (a *Client) CreateChatInviteLink(chat any, options ...InviteOptions) (InviteLink, error) {
 	if len(options) > 1 {
-		return nil, errors.New("telegram: at most one invite options value is allowed")
+		return InviteLink{}, errors.New("telegram: at most one invite options value is allowed")
 	}
 	var value InviteOptions
 	if len(options) == 1 {
@@ -387,14 +387,14 @@ func (a *Client) CreateChatInviteLink(chat any, options ...InviteOptions) (schem
 	}
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return InviteLink{}, err
 	}
 	defer cancel()
-	return a.CreateChatInviteLinkContext(ctx, peer, value)
+	return inviteLinkResultConvenience(a.CreateChatInviteLinkContext(ctx, peer, value))
 }
 
 // SetChatJoinRequest approves or declines a request from a simple user target.
-func (a *Client) SetChatJoinRequest(chat, member any, approve bool) (schema.TUpdates, error) {
+func (a *Client) SetChatJoinRequest(chat, member any, approve bool) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -404,37 +404,37 @@ func (a *Client) SetChatJoinRequest(chat, member any, approve bool) (schema.TUpd
 	if err != nil {
 		return nil, err
 	}
-	return a.SetChatJoinRequestContext(ctx, peer, user, approve)
+	return actionResultConvenience(a.SetChatJoinRequestContext(ctx, peer, user, approve))
 }
 
 // GetChatActiveStories retrieves active stories for a target.
-func (a *Client) GetChatActiveStories(from any) (schema.TStoriesPeerStories, error) {
+func (a *Client) GetChatActiveStories(from any) ([]Story, error) {
 	ctx, cancel, peer, err := a.targetContext(from)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetChatActiveStoriesContext(ctx, peer)
+	return storiesForPeerResultConvenience(a.GetChatActiveStoriesContext(ctx, peer))
 }
 
 // GetChatArchivedStories retrieves one page of archived stories.
-func (a *Client) GetChatArchivedStories(from any, offsetID, limit int32) (schema.TStoriesStories, error) {
+func (a *Client) GetChatArchivedStories(from any, offsetID, limit int32) ([]Story, error) {
 	ctx, cancel, peer, err := a.targetContext(from)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetChatArchivedStoriesContext(ctx, peer, offsetID, limit)
+	return storyResultConvenience(a.GetChatArchivedStoriesContext(ctx, peer, offsetID, limit))
 }
 
 // GetStories retrieves specific stories by ID.
-func (a *Client) GetStories(from any, ids ...int32) (schema.TStoriesStories, error) {
+func (a *Client) GetStories(from any, ids ...int32) ([]Story, error) {
 	ctx, cancel, peer, err := a.targetContext(from)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetStoriesContext(ctx, peer, ids)
+	return storyResultConvenience(a.GetStoriesContext(ctx, peer, ids))
 }
 
 // DeleteStories deletes selected stories.
@@ -448,27 +448,27 @@ func (a *Client) DeleteStories(from any, ids ...int32) ([]int32, error) {
 }
 
 // CanPostStory checks whether Telegram allows a story for this target.
-func (a *Client) CanPostStory(to any) (schema.TStoriesCanSendStoryCount, error) {
+func (a *Client) CanPostStory(to any) (int32, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	defer cancel()
-	return a.CanPostStoryContext(ctx, peer)
+	return storyCountResultConvenience(a.CanPostStoryContext(ctx, peer))
 }
 
 // PostStory publishes prepared media. Bind a context for large media uploads.
-func (a *Client) PostStory(to any, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
+func (a *Client) PostStory(to any, media schema.TInputMedia, options StoryOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.PostStoryContext(ctx, peer, media, options)
+	return actionResultConvenience(a.PostStoryContext(ctx, peer, media, options))
 }
 
 // PinMessage pins a message in a target.
-func (a *Client) PinMessage(chat any, messageID int32, silent ...bool) (schema.TUpdates, error) {
+func (a *Client) PinMessage(chat any, messageID int32, silent ...bool) (*ActionResult, error) {
 	if len(silent) > 1 {
 		return nil, errors.New("telegram: at most one pin option is allowed")
 	}
@@ -481,27 +481,27 @@ func (a *Client) PinMessage(chat any, messageID int32, silent ...bool) (schema.T
 		return nil, err
 	}
 	defer cancel()
-	return a.PinMessageContext(ctx, peer, messageID, quiet)
+	return actionResultConvenience(a.PinMessageContext(ctx, peer, messageID, quiet))
 }
 
 // UnpinMessage unpins a message in a target.
-func (a *Client) UnpinMessage(chat any, messageID int32) (schema.TUpdates, error) {
+func (a *Client) UnpinMessage(chat any, messageID int32) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.UnpinMessageContext(ctx, peer, messageID)
+	return actionResultConvenience(a.UnpinMessageContext(ctx, peer, messageID))
 }
 
 // DeleteChatHistory clears messages through messageID; zero means all available history.
-func (a *Client) DeleteChatHistory(chat any, messageID int32, revoke bool) (schema.TMessagesAffectedHistory, error) {
+func (a *Client) DeleteChatHistory(chat any, messageID int32, revoke bool) (ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return ActionResult{}, err
 	}
 	defer cancel()
-	return a.DeleteChatHistoryContext(ctx, peer, messageID, revoke, false)
+	return historyResultConvenience(a.DeleteChatHistoryContext(ctx, peer, messageID, revoke, false))
 }
 
 // MarkChatUnread marks a target as unread or clears its unread marker.
@@ -525,13 +525,13 @@ func (a *Client) PinChat(chat any, pinned bool) error {
 }
 
 // ArchiveChats moves targets into Telegram's archive folder.
-func (a *Client) ArchiveChats(chats ...any) (schema.TUpdates, error) {
-	return a.editFolders(chats, true)
+func (a *Client) ArchiveChats(chats ...any) (*ActionResult, error) {
+	return actionResultConvenience(a.editFolders(chats, true))
 }
 
 // UnarchiveChats moves targets out of Telegram's archive folder.
-func (a *Client) UnarchiveChats(chats ...any) (schema.TUpdates, error) {
-	return a.editFolders(chats, false)
+func (a *Client) UnarchiveChats(chats ...any) (*ActionResult, error) {
+	return actionResultConvenience(a.editFolders(chats, false))
 }
 
 func (a *Client) editFolders(chats []any, archive bool) (schema.TUpdates, error) {
@@ -554,13 +554,13 @@ func (a *Client) editFolders(chats []any, archive bool) (schema.TUpdates, error)
 }
 
 // GetChatInviteLink retrieves an existing exported invite link.
-func (a *Client) GetChatInviteLink(chat any, link string) (schema.TMessagesExportedChatInvite, error) {
+func (a *Client) GetChatInviteLink(chat any, link string) (InviteLink, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return InviteLink{}, err
 	}
 	defer cancel()
-	return a.GetChatInviteLinkContext(ctx, peer, link)
+	return exportedInviteResultConvenience(a.GetChatInviteLinkContext(ctx, peer, link))
 }
 
 // DeleteChatInviteLink deletes a revoked invite link.
@@ -574,13 +574,13 @@ func (a *Client) DeleteChatInviteLink(chat any, link string) error {
 }
 
 // JoinChatByInvite joins using a hash or a full private invite URL.
-func (a *Client) JoinChatByInvite(invite string) (schema.TUpdates, error) {
+func (a *Client) JoinChatByInvite(invite string) (*ActionResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.JoinChatByInviteContext(ctx, inviteHash(invite))
+	return actionResultConvenience(a.JoinChatByInviteContext(ctx, inviteHash(invite)))
 }
 
 func inviteHash(invite string) string {
@@ -601,7 +601,7 @@ func inviteHash(invite string) string {
 }
 
 // SetAllChatJoinRequests approves or declines all pending requests.
-func (a *Client) SetAllChatJoinRequests(chat any, approve bool, inviteLink ...string) (schema.TUpdates, error) {
+func (a *Client) SetAllChatJoinRequests(chat any, approve bool, inviteLink ...string) (*ActionResult, error) {
 	if len(inviteLink) > 1 {
 		return nil, errors.New("telegram: at most one invite link is allowed")
 	}
@@ -615,7 +615,7 @@ func (a *Client) SetAllChatJoinRequests(chat any, approve bool, inviteLink ...st
 		return nil, err
 	}
 	defer cancel()
-	return a.SetAllChatJoinRequestsContext(ctx, peer, link, approve)
+	return actionResultConvenience(a.SetAllChatJoinRequestsContext(ctx, peer, link, approve))
 }
 
 // BlockUser blocks a user target.
@@ -639,33 +639,33 @@ func (a *Client) UnblockUser(user any) error {
 }
 
 // GetDiscussionReplies fetches one page of discussion messages.
-func (a *Client) GetDiscussionReplies(chat any, messageID int32, offsetID, limit int32) (schema.TMessagesMessages, error) {
+func (a *Client) GetDiscussionReplies(chat any, messageID int32, offsetID, limit int32) (MessagePage, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return MessagePage{}, err
 	}
 	defer cancel()
-	return a.GetDiscussionRepliesContext(ctx, peer, messageID, offsetID, limit)
+	return messagePageResultConvenience(a.GetDiscussionRepliesContext(ctx, peer, messageID, offsetID, limit))
 }
 
 // GetDiscussionMessage retrieves the linked discussion message for a post.
-func (a *Client) GetDiscussionMessage(chat any, messageID int32) (schema.TMessagesDiscussionMessage, error) {
+func (a *Client) GetDiscussionMessage(chat any, messageID int32) (DiscussionMessage, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return DiscussionMessage{}, err
 	}
 	defer cancel()
-	return a.GetDiscussionMessageContext(ctx, peer, messageID)
+	return discussionResultConvenience(a.GetDiscussionMessageContext(ctx, peer, messageID))
 }
 
 // ViewMessages retrieves message view counts and can mark the messages viewed.
-func (a *Client) ViewMessages(chat any, increment bool, ids ...int32) (schema.TMessagesMessageViews, error) {
+func (a *Client) ViewMessages(chat any, increment bool, ids ...int32) ([]MessageView, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.ViewMessagesContext(ctx, peer, ids, increment)
+	return messageViewsResultConvenience(a.ViewMessagesContext(ctx, peer, ids, increment))
 }
 
 // ChatAction names a common typing or upload status without TL constructors.
@@ -714,7 +714,7 @@ func (a *Client) SendChatAction(chat any, action ChatAction) error {
 }
 
 // GetChatPhotos returns one page of profile photos for a user target.
-func (a *Client) GetChatPhotos(user any, offset int32, maxID int64, limit int32) (schema.TPhotosPhotos, error) {
+func (a *Client) GetChatPhotos(user any, offset int32, maxID int64, limit int32) ([]Photo, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -724,44 +724,44 @@ func (a *Client) GetChatPhotos(user any, offset int32, maxID int64, limit int32)
 	if err != nil {
 		return nil, err
 	}
-	return a.GetChatPhotosContext(ctx, input, offset, maxID, limit)
+	return photosResultConvenience(a.GetChatPhotosContext(ctx, input, offset, maxID, limit))
 }
 
 // SetProfilePhotoFile uploads and sets a profile photo from a local file.
-func (a *Client) SetProfilePhotoFile(path string) (schema.TPhotosPhoto, error) {
+func (a *Client) SetProfilePhotoFile(path string) (Photo, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return Photo{}, err
 	}
 	defer cancel()
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return Photo{}, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return nil, err
+		return Photo{}, err
 	}
-	return a.SetProfilePhoto(ctx, file, info.Size(), filepath.Base(path))
+	return photoResultConvenience(a.SetProfilePhoto(ctx, file, info.Size(), filepath.Base(path)))
 }
 
 // GetInlineBotResults queries an inline bot by username or user ID.
-func (a *Client) GetInlineBotResults(bot any, in any, query string, options InlineQueryOptions) (*schema.CMessagesBotResults, error) {
+func (a *Client) GetInlineBotResults(bot any, in any, query string, options InlineQueryOptions) (InlineQueryResult, error) {
 	ctx, cancel, peer, err := a.targetContext(in)
 	if err != nil {
-		return nil, err
+		return InlineQueryResult{}, err
 	}
 	defer cancel()
 	user, err := a.resolveUser(ctx, bot)
 	if err != nil {
-		return nil, err
+		return InlineQueryResult{}, err
 	}
-	return a.GetInlineBotResultsContext(ctx, user, peer, query, options)
+	return inlineResultConvenience(a.GetInlineBotResultsContext(ctx, user, peer, query, options))
 }
 
 // SendInlineBotResult sends a selected inline result to a target.
-func (a *Client) SendInlineBotResult(to any, queryID int64, resultID string, options ...MessageOptions) (schema.TUpdates, error) {
+func (a *Client) SendInlineBotResult(to any, queryID int64, resultID string, options ...MessageOptions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -771,27 +771,27 @@ func (a *Client) SendInlineBotResult(to any, queryID int64, resultID string, opt
 	if err != nil {
 		return nil, err
 	}
-	return a.SendInlineBotResultContext(ctx, peer, queryID, resultID, low)
+	return actionResultConvenience(a.SendInlineBotResultContext(ctx, peer, queryID, resultID, low))
 }
 
 // RequestCallbackAnswer retrieves the answer for a message button.
-func (a *Client) RequestCallbackAnswer(chat any, messageID int32, data []byte) (*schema.CMessagesBotCallbackAnswer, error) {
+func (a *Client) RequestCallbackAnswer(chat any, messageID int32, data []byte) (CallbackResponse, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return CallbackResponse{}, err
 	}
 	defer cancel()
-	return a.RequestCallbackAnswerContext(ctx, peer, messageID, data, false)
+	return callbackResultConvenience(a.RequestCallbackAnswerContext(ctx, peer, messageID, data, false))
 }
 
 // GetActiveSessions returns this account's active authorizations.
-func (a *Client) GetActiveSessions() (schema.TAccountAuthorizations, error) {
+func (a *Client) GetActiveSessions() ([]Session, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetActiveSessionsContext(ctx)
+	return sessionResultConvenience(a.GetActiveSessionsContext(ctx))
 }
 
 // TerminateSession revokes another authorization by its session hash.
@@ -825,43 +825,43 @@ func (a *Client) GetPasswordHint() (*string, error) {
 }
 
 // SendCode starts phone sign-in with default code settings.
-func (a *Client) SendCode(phone string) (schema.TAuthSentCode, error) {
+func (a *Client) SendCode(phone string) (SentCode, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return SentCode{}, err
 	}
 	defer cancel()
-	return a.SendCodeContext(ctx, phone, nil)
+	return sentCodeResultConvenience(a.SendCodeContext(ctx, phone, nil))
 }
 
 // SignIn submits a phone login code.
-func (a *Client) SignIn(phone, hash, code string) (schema.TAuthAuthorization, error) {
+func (a *Client) SignIn(phone, hash, code string) (AuthResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return AuthResult{}, err
 	}
 	defer cancel()
-	return a.SignInContext(ctx, phone, hash, code)
+	return authResultConvenience(a.SignInContext(ctx, phone, hash, code))
 }
 
 // SignInBot authorizes using a bot token.
-func (a *Client) SignInBot(token string) (schema.TAuthAuthorization, error) {
+func (a *Client) SignInBot(token string) (AuthResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return AuthResult{}, err
 	}
 	defer cancel()
-	return a.SignInBotContext(ctx, token)
+	return authResultConvenience(a.SignInBotContext(ctx, token))
 }
 
 // CheckPassword completes sign-in when two-step verification is enabled.
-func (a *Client) CheckPassword(password string) (schema.TAuthAuthorization, error) {
+func (a *Client) CheckPassword(password string) (AuthResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return AuthResult{}, err
 	}
 	defer cancel()
-	return a.CheckPasswordContext(ctx, password)
+	return authResultConvenience(a.CheckPasswordContext(ctx, password))
 }
 
 // ChatRestrictions expresses banned actions in plain Go terms. The zero value
@@ -891,17 +891,17 @@ func (p ChatRestrictions) bannedRights() *schema.CChatBannedRights {
 }
 
 // SetChatPermissions sets default restrictions for a chat.
-func (a *Client) SetChatPermissions(chat any, restrictions ChatRestrictions) (schema.TUpdates, error) {
+func (a *Client) SetChatPermissions(chat any, restrictions ChatRestrictions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.SetChatPermissionsContext(ctx, peer, restrictions.bannedRights())
+	return actionResultConvenience(a.SetChatPermissionsContext(ctx, peer, restrictions.bannedRights()))
 }
 
 // RestrictChatMember applies restrictions to one member.
-func (a *Client) RestrictChatMember(chat, member any, restrictions ChatRestrictions) (schema.TUpdates, error) {
+func (a *Client) RestrictChatMember(chat, member any, restrictions ChatRestrictions) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
@@ -911,13 +911,13 @@ func (a *Client) RestrictChatMember(chat, member any, restrictions ChatRestricti
 	if err != nil {
 		return nil, err
 	}
-	return a.RestrictChatMemberContext(ctx, peer, participant, restrictions.bannedRights())
+	return actionResultConvenience(a.RestrictChatMemberContext(ctx, peer, participant, restrictions.bannedRights()))
 }
 
 // SearchGlobal starts a global message search with a common page size.
-func (a *Client) SearchGlobal(query string, limit ...int32) (schema.TMessagesMessages, error) {
+func (a *Client) SearchGlobal(query string, limit ...int32) (MessagePage, error) {
 	if len(limit) > 1 {
-		return nil, errors.New("telegram: at most one search limit is allowed")
+		return MessagePage{}, errors.New("telegram: at most one search limit is allowed")
 	}
 	pageSize := int32(50)
 	if len(limit) == 1 {
@@ -925,14 +925,14 @@ func (a *Client) SearchGlobal(query string, limit ...int32) (schema.TMessagesMes
 	}
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return MessagePage{}, err
 	}
 	defer cancel()
-	return a.SearchGlobalContext(ctx, GlobalSearchOptions{Query: query, Limit: pageSize})
+	return messagePageResultConvenience(a.SearchGlobalContext(ctx, GlobalSearchOptions{Query: query, Limit: pageSize}))
 }
 
 // GetCommonChats lists shared groups and channels for a user target.
-func (a *Client) GetCommonChats(user any, limit ...int32) (schema.TMessagesChats, error) {
+func (a *Client) GetCommonChats(user any, limit ...int32) ([]Chat, error) {
 	if len(limit) > 1 {
 		return nil, errors.New("telegram: at most one common-chat limit is allowed")
 	}
@@ -957,11 +957,11 @@ func (a *Client) GetCommonChats(user any, limit ...int32) (schema.TMessagesChats
 	if !ok {
 		return nil, fmt.Errorf("telegram: unexpected common chats result %T", value)
 	}
-	return result, nil
+	return chatsFromConvenience(result), nil
 }
 
 // AddContact adds an existing Telegram user to the contact list.
-func (a *Client) AddContact(user any, firstName, lastName, phone string, sharePhone bool) (schema.TUpdates, error) {
+func (a *Client) AddContact(user any, firstName, lastName, phone string, sharePhone bool) (*ActionResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -971,11 +971,11 @@ func (a *Client) AddContact(user any, firstName, lastName, phone string, sharePh
 	if err != nil {
 		return nil, err
 	}
-	return a.AddContactContext(ctx, input, firstName, lastName, phone, sharePhone)
+	return actionResultConvenience(a.AddContactContext(ctx, input, firstName, lastName, phone, sharePhone))
 }
 
 // DeleteContacts removes selected user targets from the contact list.
-func (a *Client) DeleteContacts(users ...any) (schema.TUpdates, error) {
+func (a *Client) DeleteContacts(users ...any) (*ActionResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -988,17 +988,17 @@ func (a *Client) DeleteContacts(users ...any) (schema.TUpdates, error) {
 			return nil, err
 		}
 	}
-	return a.DeleteContactsContext(ctx, inputs)
+	return actionResultConvenience(a.DeleteContactsContext(ctx, inputs))
 }
 
 // SetProfile updates all three account profile text fields.
-func (a *Client) SetProfile(firstName, lastName, about string) (schema.TUser, error) {
+func (a *Client) SetProfile(firstName, lastName, about string) (*User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.UpdateProfile(ctx, ProfileEdit{FirstName: &firstName, LastName: &lastName, About: &about})
+	return userResultConvenience(a.UpdateProfile(ctx, ProfileEdit{FirstName: &firstName, LastName: &lastName, About: &about}))
 }
 
 // SetBirthdate sets a birthday. Omit year for a birthday without a year.
@@ -1038,20 +1038,20 @@ type InviteSettings struct {
 }
 
 // CreateInviteLink creates an invite without exposing optional TL pointers.
-func (a *Client) CreateInviteLink(chat any, settings ...InviteSettings) (schema.TExportedChatInvite, error) {
+func (a *Client) CreateInviteLink(chat any, settings ...InviteSettings) (InviteLink, error) {
 	if len(settings) > 1 {
-		return nil, errors.New("telegram: at most one invite settings value is allowed")
+		return InviteLink{}, errors.New("telegram: at most one invite settings value is allowed")
 	}
 	var input InviteOptions
 	if len(settings) == 1 {
 		value := settings[0]
 		if value.ExpiresIn < 0 || value.Uses < 0 {
-			return nil, errors.New("telegram: invite expiry and uses cannot be negative")
+			return InviteLink{}, errors.New("telegram: invite expiry and uses cannot be negative")
 		}
 		if value.ExpiresIn > 0 {
 			seconds := int64(time.Now().Unix()) + int64(value.ExpiresIn/time.Second)
 			if seconds > math.MaxInt32 {
-				return nil, errors.New("telegram: invite expiry is outside Telegram's supported range")
+				return InviteLink{}, errors.New("telegram: invite expiry is outside Telegram's supported range")
 			}
 			date := int32(seconds)
 			input.ExpireDate = &date
@@ -1068,10 +1068,10 @@ func (a *Client) CreateInviteLink(chat any, settings ...InviteSettings) (schema.
 	}
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
-		return nil, err
+		return InviteLink{}, err
 	}
 	defer cancel()
-	return a.CreateChatInviteLinkContext(ctx, peer, input)
+	return inviteLinkResultConvenience(a.CreateChatInviteLinkContext(ctx, peer, input))
 }
 
 // InlineSearchOptions contains only common inline-query pagination and location.
@@ -1084,9 +1084,9 @@ type InlineSearchOptions struct {
 type GeoLocation struct{ Latitude, Longitude float64 }
 
 // InlineResults searches an inline bot without requiring TL geo-point values.
-func (a *Client) InlineResults(bot, chat any, query string, options ...InlineSearchOptions) (*schema.CMessagesBotResults, error) {
+func (a *Client) InlineResults(bot, chat any, query string, options ...InlineSearchOptions) (InlineQueryResult, error) {
 	if len(options) > 1 {
-		return nil, errors.New("telegram: at most one inline search options value is allowed")
+		return InlineQueryResult{}, errors.New("telegram: at most one inline search options value is allowed")
 	}
 	var simple InlineSearchOptions
 	if len(options) == 1 {
@@ -1155,37 +1155,37 @@ func (a *Client) AnswerInlineQuery(queryID int64, results []schema.TInputBotInli
 }
 
 // AnswerGuestQuery returns one inline result to a guest-chat query.
-func (a *Client) AnswerGuestQuery(queryID int64, result schema.TInputBotInlineResult) (schema.TInputBotInlineMessageID, error) {
+func (a *Client) AnswerGuestQuery(queryID int64, result schema.TInputBotInlineResult) (string, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	defer cancel()
-	return a.AnswerGuestQueryContext(ctx, queryID, result)
+	return inputInlineIDResultConvenience(a.AnswerGuestQueryContext(ctx, queryID, result))
 }
 
 // AnswerWebAppQuery sends an inline result for a Web App query.
-func (a *Client) AnswerWebAppQuery(queryID string, result schema.TInputBotInlineResult) (schema.TWebViewMessageSent, error) {
+func (a *Client) AnswerWebAppQuery(queryID string, result schema.TInputBotInlineResult) (MessageResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	defer cancel()
-	return a.AnswerWebAppQueryContext(ctx, queryID, result)
+	return webAppMessageResultConvenience(a.AnswerWebAppQueryContext(ctx, queryID, result))
 }
 
 // EditStory updates a story using a simple peer target.
-func (a *Client) EditStory(chat any, id int32, edit StoryEdit) (schema.TUpdates, error) {
+func (a *Client) EditStory(chat any, id int32, edit StoryEdit) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.EditStoryContext(ctx, peer, id, edit)
+	return actionResultConvenience(a.EditStoryContext(ctx, peer, id, edit))
 }
 
 // ForwardStory republishes prepared media with a source-story reference.
-func (a *Client) ForwardStory(to, from any, storyID int32, media schema.TInputMedia, options StoryOptions) (schema.TUpdates, error) {
+func (a *Client) ForwardStory(to, from any, storyID int32, media schema.TInputMedia, options StoryOptions) (*ActionResult, error) {
 	ctx, cancel, destination, err := a.targetContext(to)
 	if err != nil {
 		return nil, err
@@ -1195,21 +1195,21 @@ func (a *Client) ForwardStory(to, from any, storyID int32, media schema.TInputMe
 	if err != nil {
 		return nil, err
 	}
-	return a.ForwardStoryContext(ctx, destination, source, storyID, media, options)
+	return actionResultConvenience(a.ForwardStoryContext(ctx, destination, source, storyID, media, options))
 }
 
 // GetChats retrieves basic groups by Bot API numeric IDs.
-func (a *Client) GetChats(ids ...int64) (schema.TMessagesChats, error) {
+func (a *Client) GetChats(ids ...int64) ([]Chat, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.GetChatsContext(ctx, ids)
+	return chatListResultConvenience(a.GetChatsContext(ctx, ids))
 }
 
 // GetChannels retrieves channel targets by username, ID, or input peer.
-func (a *Client) GetChannels(channels ...any) (schema.TMessagesChats, error) {
+func (a *Client) GetChannels(channels ...any) ([]Chat, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -1227,11 +1227,11 @@ func (a *Client) GetChannels(channels ...any) (schema.TMessagesChats, error) {
 		}
 		inputs[i] = channel
 	}
-	return a.GetChannelsContext(ctx, inputs)
+	return chatListResultConvenience(a.GetChannelsContext(ctx, inputs))
 }
 
 // CreateGroup creates a basic group from user targets.
-func (a *Client) CreateGroup(title string, members ...any) (schema.TMessagesInvitedUsers, error) {
+func (a *Client) CreateGroup(title string, members ...any) ([]User, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
@@ -1244,37 +1244,37 @@ func (a *Client) CreateGroup(title string, members ...any) (schema.TMessagesInvi
 			return nil, err
 		}
 	}
-	return a.CreateGroupContext(ctx, title, users)
+	return invitedUsersResultConvenience(a.CreateGroupContext(ctx, title, users))
 }
 
 // CreateChannel creates a broadcast channel.
-func (a *Client) CreateChannel(title, about string) (schema.TUpdates, error) {
+func (a *Client) CreateChannel(title, about string) (*ActionResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.CreateChannelContext(ctx, title, about)
+	return actionResultConvenience(a.CreateChannelContext(ctx, title, about))
 }
 
 // CreateSupergroup creates a supergroup, optionally with forum support.
-func (a *Client) CreateSupergroup(title, about string, forum bool) (schema.TUpdates, error) {
+func (a *Client) CreateSupergroup(title, about string, forum bool) (*ActionResult, error) {
 	ctx, cancel, err := a.requestContext()
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.CreateSupergroupContext(ctx, title, about, forum)
+	return actionResultConvenience(a.CreateSupergroupContext(ctx, title, about, forum))
 }
 
 // SetSlowMode sets the minimum seconds between messages in a group.
-func (a *Client) SetSlowMode(chat any, seconds int32) (schema.TUpdates, error) {
+func (a *Client) SetSlowMode(chat any, seconds int32) (*ActionResult, error) {
 	ctx, cancel, peer, err := a.targetContext(chat)
 	if err != nil {
 		return nil, err
 	}
 	defer cancel()
-	return a.SetSlowModeContext(ctx, peer, seconds)
+	return actionResultConvenience(a.SetSlowModeContext(ctx, peer, seconds))
 }
 
 // AdminPermissions describes the permissions granted to a chat administrator.
@@ -1291,7 +1291,7 @@ func (p AdminPermissions) input() *schema.CChatAdminRights {
 }
 
 // PromoteChatMember promotes a user target with plain permission flags.
-func (a *Client) PromoteChatMember(chat, member any, permissions AdminPermissions, rank ...string) (schema.TUpdates, error) {
+func (a *Client) PromoteChatMember(chat, member any, permissions AdminPermissions, rank ...string) (*ActionResult, error) {
 	if len(rank) > 1 {
 		return nil, errors.New("telegram: at most one administrator rank is allowed")
 	}
@@ -1308,5 +1308,5 @@ func (a *Client) PromoteChatMember(chat, member any, permissions AdminPermission
 	if err != nil {
 		return nil, err
 	}
-	return a.PromoteChatMemberContext(ctx, peer, user, permissions.input(), value)
+	return actionResultConvenience(a.PromoteChatMemberContext(ctx, peer, user, permissions.input(), value))
 }

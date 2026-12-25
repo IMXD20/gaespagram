@@ -90,7 +90,7 @@ func run() error {
 	if _, err := client.SignInBot(token); err != nil {
 		return fmt.Errorf("sign in: %w", err)
 	}
-	peer, err := client.ResolvePeer(*chat)
+	peer, err := client.ResolvePeerContext(ctx, *chat)
 	if err != nil {
 		peer = &schema.CInputPeerUser{UserId: *chat}
 	}
