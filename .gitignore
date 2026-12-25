@@ -1,0 +1,20 @@
+# Local reference checkout, dependencies, and generated site output
+/PyroTGFork/
+docs-site/node_modules/
+docs-site/dist/
+docs-site/.cloudflare/
+docs-site/.vite/
+docs-site/*.tsbuildinfo
+
+# Local credentials and session state
+.env
+.env.*
+!.env.example
+session.bin
+session*.bin
+updates.json
+
+# Local executables and test output
+*.exe
+*.test
+coverage.out

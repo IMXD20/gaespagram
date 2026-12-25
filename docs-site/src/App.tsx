@@ -1,0 +1,20 @@
+import { useMemo, useState } from 'react';
+import methods from './apiMethods.json';
+type Method = { name: string; signature: string; description: string; contextVariant?: string; category: string; example: string };
+const entries = methods as Method[];
+const categories = [...new Set(entries.map((m) => m.category))];
+export default function App() {
+ const [query, setQuery] = useState(''); const [active, setActive] = useState('All methods');
+ const filtered = useMemo(() => entries.filter((m) => (active === 'All methods' || m.category === active) && `${m.name} ${m.signature} ${m.description}`.toLowerCase().includes(query.toLowerCase())), [query, active]);
+ const groups = useMemo(() => categories.map((category) => ({ category, items: filtered.filter((m) => m.category === category) })).filter((g) => g.items.length), [filtered]);
+ return <div className="shell"><aside className="sidebar"><a className="brand" href="#top"><span className="brand-icon">g</span> gaespagram <small>docs</small></a><div className="side-label">REFERENCE</div><button className={active === 'All methods' ? 'nav active' : 'nav'} onClick={() => setActive('All methods')}>All methods <span>{entries.length}</span></button>{categories.map((c) => <button key={c} className={active === c ? 'nav active' : 'nav'} onClick={() => setActive(c)}>{c}<span>{entries.filter((m) => m.category === c).length}</span></button>)}<div className="sidebar-foot">Lightweight Telegram MTProto<br/>Client API reference</div></aside>
+ <main id="top"><header className="topbar"><span>API Reference <b>/</b> Client</span><span className="version">Go · direct client methods</span></header><section className="hero"><div className="eyebrow">TELEGRAM MTProto FOR GO</div><h1>Client API reference</h1><p>Find the high-level method you need. Search by name or behavior, then copy a practical call example.</p><label className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search methods, e.g. send message…"/><kbd>⌘ K</kbd></label><div className="stats"><strong>{filtered.length}</strong> methods <i/> <strong>{categories.length}</strong> feature groups <i/> <span>Direct calls on <code>*telegram.Client</code></span></div></section>
+ <section className="quick"><div><div className="eyebrow">GET STARTED</div><h2>Call the client directly</h2><p>Ordinary methods use the client’s configured <code>RequestTimeout</code>. Methods ending in <code>Context</code> accept a context for request cancellation and deadlines. Long-running update sync takes a context.</p></div><pre><code>{`client, err := telegram.Open(ctx, telegram.Options{APIID: apiID, APIHash: apiHash})
+if err != nil { return err }
+defer client.Close()
+if _, err := client.SignInBot(token); err != nil { return err }
+if err := client.SendText(telegram.Username("@example"), "Hello!"); err != nil {
+    return err
+}`}</code></pre></section>
+ <div className="results-head"><div><div className="eyebrow">METHOD INDEX</div><h2>{active === 'All methods' ? 'All methods' : active}</h2></div><span>{filtered.length} results</span></div>{filtered.length === 0 ? <div className="empty">No methods match “{query}”. Try another name or feature.</div> : groups.map((g) => <section className="group" key={g.category}><h3>{g.category}<span>{g.items.length}</span></h3><div className="cards">{g.items.map((m) => <article className="card" id={m.name} key={m.name}><div className="method-title"><h4>{m.name}</h4><a href={`#${m.name}`} aria-label={`Link to ${m.name}`}>↗</a></div><p>{m.description}</p><div className="code-label">SIGNATURE</div><pre className="signature"><code>{m.signature}</code></pre>{m.contextVariant && <details><summary>Context-aware variant</summary><pre className="signature"><code>{m.contextVariant}</code></pre></details>}<div className="code-label example-label">EXAMPLE</div><pre><code>{m.example}</code></pre></article>)}</div></section>)}<footer>Generated from gaespagram’s direct Client API · {entries.length} documented methods</footer></main></div>;
+}
