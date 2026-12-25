@@ -125,7 +125,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("upload: %w", err)
 	}
-	media := &schema.CInputMediaUploadedDocument{File: file, ForceFile: true, MimeType: "application/octet-stream", Attributes: []schema.TDocumentAttribute{&schema.CDocumentAttributeFilename{FileName: name}}}
+	media := &schema.CInputMediaUploadedDocument{File: file.Raw, ForceFile: true, MimeType: "application/octet-stream", Attributes: []schema.TDocumentAttribute{&schema.CDocumentAttributeFilename{FileName: name}}}
 	var random [8]byte
 	if _, err = rand.Read(random[:]); err != nil {
 		return fmt.Errorf("random message ID: %w", err)

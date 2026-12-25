@@ -73,19 +73,19 @@ func (c *Client) albumMedia(ctx context.Context, peer schema.TInputPeer, media s
 
 // SendMediaGroup sends an album of 2 to 10 photos or documents. Each item may
 // contain an existing reference or a previously uploaded input file.
-func (c *Client) SendMediaGroupContext(ctx context.Context, peer schema.TInputPeer, items []AlbumItem, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendMediaGroupContext(ctx context.Context, peer schema.TInputPeer, items []AlbumItem, options *SendMessageOptions) (ListResult[Message], error) {
 	if peer == nil || len(items) < 2 || len(items) > 10 {
-		return nil, errors.New("telegram: album needs a peer and 2 to 10 items")
+		return ListResult[Message]{}, errors.New("telegram: album needs a peer and 2 to 10 items")
 	}
 	prepared := make([]schema.TInputSingleMedia, 0, len(items))
 	for _, item := range items {
 		media, err := c.albumMedia(ctx, peer, item.Media)
 		if err != nil {
-			return nil, err
+			return ListResult[Message]{}, err
 		}
 		var random [8]byte
 		if _, err := rand.Read(random[:]); err != nil {
-			return nil, err
+			return ListResult[Message]{}, err
 		}
 		single := &schema.CInputSingleMedia{Media: media, Message: item.Caption, RandomId: int64(binary.LittleEndian.Uint64(random[:]))}
 		if item.Entities != nil {
@@ -100,5 +100,9 @@ func (c *Client) SendMediaGroupContext(ctx context.Context, peer schema.TInputPe
 			request.ReplyTo = &options.ReplyTo
 		}
 	}
-	return c.invokeUpdates(ctx, request)
+	updates, err := c.invokeUpdates(ctx, request)
+	if err != nil {
+		return ListResult[Message]{}, err
+	}
+	return ListResult[Message]{Items: messagesFromUpdates(updates), Raw: updates}, nil
 }

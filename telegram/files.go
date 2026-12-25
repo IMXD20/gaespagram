@@ -32,9 +32,25 @@ type TransferProgress struct {
 // return quickly; upload callbacks run from transfer workers.
 type TransferProgressCallback func(TransferProgress)
 
+// UploadedFile is a reusable reference to a file stored temporarily by
+// Telegram. Raw preserves the exact input-file constructor for MTProto calls.
+type UploadedFile struct {
+	Name string
+	Size int64
+	Raw  schema.TInputFile
+}
+
 // UploadFile streams a file of the declared size to Telegram. The returned
-// input file can be used with media requests. Its reference is temporary.
-func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, name string, callbacks ...TransferProgressCallback) (schema.TInputFile, error) {
+// reference can be reused with media requests. Its reference is temporary.
+func (c *Client) UploadFile(ctx context.Context, source io.Reader, size int64, name string, callbacks ...TransferProgressCallback) (UploadedFile, error) {
+	file, err := c.uploadFile(ctx, source, size, name, callbacks...)
+	if err != nil {
+		return UploadedFile{}, err
+	}
+	return UploadedFile{Name: name, Size: size, Raw: file}, nil
+}
+
+func (c *Client) uploadFile(ctx context.Context, source io.Reader, size int64, name string, callbacks ...TransferProgressCallback) (schema.TInputFile, error) {
 	if len(callbacks) > 1 {
 		return nil, errors.New("telegram: at most one transfer progress callback is allowed")
 	}
@@ -321,28 +337,36 @@ func (c *Client) sendMedia(ctx context.Context, peer schema.TInputPeer, media sc
 }
 
 // SendPhotoContext uploads and sends a photo. The source must contain size bytes.
-func (c *Client) SendPhotoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, caption string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendPhotoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, caption string, options *SendMessageOptions) (MessageResult, error) {
 	if peer == nil {
-		return nil, errors.New("telegram: peer is required")
+		return MessageResult{}, errors.New("telegram: peer is required")
 	}
-	file, err := c.UploadFile(ctx, source, size, name)
+	file, err := c.uploadFile(ctx, source, size, name)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
-	return c.sendMedia(ctx, peer, &schema.CInputMediaUploadedPhoto{File: file}, caption, options)
+	updates, err := c.sendMedia(ctx, peer, &schema.CInputMediaUploadedPhoto{File: file}, caption, options)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendDocumentContext uploads and sends a file with the supplied MIME type.
-func (c *Client) SendDocumentContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendDocumentContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, options *SendMessageOptions) (MessageResult, error) {
 	if peer == nil || mimeType == "" {
-		return nil, errors.New("telegram: peer and MIME type are required")
+		return MessageResult{}, errors.New("telegram: peer and MIME type are required")
 	}
-	file, err := c.UploadFile(ctx, source, size, name)
+	file, err := c.uploadFile(ctx, source, size, name)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	media := &schema.CInputMediaUploadedDocument{File: file, MimeType: mimeType, ForceFile: true, Attributes: []schema.TDocumentAttribute{&schema.CDocumentAttributeFilename{FileName: name}}}
-	return c.sendMedia(ctx, peer, media, caption, options)
+	updates, err := c.sendMedia(ctx, peer, media, caption, options)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // VideoOptions describes metadata supplied by the caller; the library does
@@ -365,7 +389,7 @@ func (c *Client) sendAttributedFile(ctx context.Context, peer schema.TInputPeer,
 	if peer == nil || mimeType == "" {
 		return nil, errors.New("telegram: peer and MIME type are required")
 	}
-	file, err := c.UploadFile(ctx, source, size, name)
+	file, err := c.uploadFile(ctx, source, size, name)
 	if err != nil {
 		return nil, err
 	}
@@ -374,12 +398,16 @@ func (c *Client) sendAttributedFile(ctx context.Context, peer schema.TInputPeer,
 }
 
 // SendVideoContext uploads and sends a video with caller-provided metadata.
-func (c *Client) SendVideoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options *SendMessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendVideoContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options *SendMessageOptions) (MessageResult, error) {
 	if video.Duration < 0 || math.IsNaN(video.Duration) || math.IsInf(video.Duration, 0) || video.Width < 0 || video.Height < 0 {
-		return nil, errors.New("telegram: invalid video metadata")
+		return MessageResult{}, errors.New("telegram: invalid video metadata")
 	}
 	attribute := &schema.CDocumentAttributeVideo{Duration: video.Duration, W: video.Width, H: video.Height, SupportsStreaming: video.SupportsStreaming, RoundMessage: video.RoundMessage}
-	return c.sendAttributedFile(ctx, peer, source, size, name, mimeType, caption, []schema.TDocumentAttribute{attribute}, options)
+	updates, err := c.sendAttributedFile(ctx, peer, source, size, name, mimeType, caption, []schema.TDocumentAttribute{attribute}, options)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 func (c *Client) sendAudio(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, voice bool, options *SendMessageOptions) (schema.TUpdates, error) {
@@ -394,13 +422,21 @@ func (c *Client) sendAudio(ctx context.Context, peer schema.TInputPeer, source i
 }
 
 // SendAudioContext uploads and sends an audio file with caller-provided metadata.
-func (c *Client) SendAudioContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (schema.TUpdates, error) {
-	return c.sendAudio(ctx, peer, source, size, name, mimeType, caption, audio, false, options)
+func (c *Client) SendAudioContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (MessageResult, error) {
+	updates, err := c.sendAudio(ctx, peer, source, size, name, mimeType, caption, audio, false, options)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendVoiceContext uploads an already encoded voice note; it does not transcode audio.
-func (c *Client) SendVoiceContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (schema.TUpdates, error) {
-	return c.sendAudio(ctx, peer, source, size, name, mimeType, caption, audio, true, options)
+func (c *Client) SendVoiceContext(ctx context.Context, peer schema.TInputPeer, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options *SendMessageOptions) (MessageResult, error) {
+	updates, err := c.sendAudio(ctx, peer, source, size, name, mimeType, caption, audio, true, options)
+	if err != nil {
+		return MessageResult{}, err
+	}
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendStickerContext sends an existing Telegram sticker document.

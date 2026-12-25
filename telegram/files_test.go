@@ -54,7 +54,7 @@ func TestUploadFileParts(t *testing.T) {
 			t.Fatalf("upload: %T %v, received %d", file, err, received)
 		}
 		if size <= bigFileThreshold {
-			v, ok := file.(*schema.CInputFile)
+			v, ok := file.Raw.(*schema.CInputFile)
 			if !ok {
 				t.Fatalf("small file %T", file)
 			}
@@ -62,7 +62,7 @@ func TestUploadFileParts(t *testing.T) {
 			if v.Md5Checksum != hex.EncodeToString(sum[:]) {
 				t.Fatal("wrong checksum")
 			}
-		} else if _, ok := file.(*schema.CInputFileBig); !ok {
+		} else if _, ok := file.Raw.(*schema.CInputFileBig); !ok {
 			t.Fatalf("big file %T", file)
 		}
 	}

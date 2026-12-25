@@ -138,17 +138,17 @@ func (a *Client) SendText(to any, text string, options ...MessageOptions) error 
 }
 
 // EditMessageText edits a message using a simple target reference.
-func (a *Client) EditMessageText(to any, id int32, text string) (ActionResult, error) {
+func (a *Client) EditMessageText(to any, id int32, text string) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	updates, err := a.editMessageTextContext(ctx, peer, id, text)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return messageResultFromUpdates(updates), nil
 }
 
 // EditText edits a message when the caller does not need the raw update result.
@@ -209,21 +209,21 @@ func (a *Client) DeleteMessage(from any, id int32, revoke bool) error {
 }
 
 // ForwardMessages forwards messages between simple target references.
-func (a *Client) ForwardMessages(from, to any, ids ...int32) (ActionResult, error) {
+func (a *Client) ForwardMessages(from, to any, ids ...int32) (ListResult[Message], error) {
 	ctx, cancel, source, err := a.targetContext(from)
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
 	defer cancel()
 	destination, err := a.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
 	updates, err := a.forwardMessagesContext(ctx, source, destination, ids, nil)
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return ListResult[Message]{Items: messagesFromUpdates(updates), Raw: updates}, nil
 }
 
 // ReadHistory marks a target's history as read through messageID.
@@ -237,60 +237,60 @@ func (a *Client) ReadHistory(from any, messageID int32) error {
 }
 
 // SendLocation sends a point to a target.
-func (a *Client) SendLocation(to any, latitude, longitude float64, options ...MessageOptions) (ActionResult, error) {
+func (a *Client) SendLocation(to any, latitude, longitude float64, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	low, err := messageOptions(options)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	updates, err := a.sendLocationContext(ctx, peer, latitude, longitude, low)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendContact sends a contact card to a target.
-func (a *Client) SendContact(to any, phone, firstName, lastName string, options ...MessageOptions) (ActionResult, error) {
+func (a *Client) SendContact(to any, phone, firstName, lastName string, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	low, err := messageOptions(options)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	updates, err := a.sendContactContext(ctx, peer, phone, firstName, lastName, "", low)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return messageResultFromUpdates(updates), nil
 }
 
 // SendDice sends a dice animation, defaulting to the standard dice emoji.
-func (a *Client) SendDice(to any, emoji ...string) (ActionResult, error) {
+func (a *Client) SendDice(to any, emoji ...string) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	face := "🎲"
 	if len(emoji) > 1 {
-		return ActionResult{}, errors.New("telegram: at most one dice emoji is allowed")
+		return MessageResult{}, errors.New("telegram: at most one dice emoji is allowed")
 	}
 	if len(emoji) == 1 {
 		face = emoji[0]
 	}
 	updates, err := a.sendDiceContext(ctx, peer, face, nil)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return messageResultFromUpdates(updates), nil
 }
 
 // JoinChat joins a public channel or supergroup target.
@@ -346,57 +346,49 @@ func (a *Client) GetChatMemberCount(from any) (int32, error) {
 }
 
 // SendPhoto sends photo bytes to a target. Size and name describe the reader.
-func (a *Client) SendPhoto(to any, source io.Reader, size int64, name, caption string, options ...MessageOptions) (ActionResult, error) {
+func (a *Client) SendPhoto(to any, source io.Reader, size int64, name, caption string, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	low, err := messageOptions(options)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	updates, err := a.SendPhotoContext(ctx, peer, source, size, name, caption, low)
-	if err != nil {
-		return ActionResult{}, err
-	}
-	return actionResultFromUpdates(updates), nil
+	return a.SendPhotoContext(ctx, peer, source, size, name, caption, low)
 }
 
 // SendDocument sends a document to a target.
-func (a *Client) SendDocument(to any, source io.Reader, size int64, name, mimeType, caption string, options ...MessageOptions) (ActionResult, error) {
+func (a *Client) SendDocument(to any, source io.Reader, size int64, name, mimeType, caption string, options ...MessageOptions) (MessageResult, error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
 	defer cancel()
 	low, err := messageOptions(options)
 	if err != nil {
-		return ActionResult{}, err
+		return MessageResult{}, err
 	}
-	updates, err := a.SendDocumentContext(ctx, peer, source, size, name, mimeType, caption, low)
-	if err != nil {
-		return ActionResult{}, err
-	}
-	return actionResultFromUpdates(updates), nil
+	return a.SendDocumentContext(ctx, peer, source, size, name, mimeType, caption, low)
 }
 
 // SendMediaGroup sends a media album to a target.
-func (a *Client) SendMediaGroup(to any, items []AlbumItem, options ...MessageOptions) (ActionResult, error) {
+func (a *Client) SendMediaGroup(to any, items []AlbumItem, options ...MessageOptions) (ListResult[Message], error) {
 	ctx, cancel, peer, err := a.targetContext(to)
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
 	defer cancel()
 	low, err := messageOptions(options)
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
 	updates, err := a.SendMediaGroupContext(ctx, peer, items, low)
 	if err != nil {
-		return ActionResult{}, err
+		return ListResult[Message]{}, err
 	}
-	return actionResultFromUpdates(updates), nil
+	return updates, nil
 }
 
 // SetReaction sets or clears the current account's message reaction.
@@ -414,15 +406,15 @@ func (a *Client) SetReaction(to any, id int32, reactions ...schema.TReaction) (A
 }
 
 // GetChatMembers returns one page of members without a schema filter requirement.
-func (a *Client) GetChatMembers(from any, offset, limit int32) ([]ChatMember, error) {
+func (a *Client) GetChatMembers(from any, offset, limit int32) (ListResult[ChatMember], error) {
 	ctx, cancel, peer, err := a.targetContext(from)
 	if err != nil {
-		return nil, err
+		return ListResult[ChatMember]{}, err
 	}
 	defer cancel()
 	result, err := a.getChatMembersContext(ctx, peer, &schema.CChannelParticipantsRecent{}, offset, limit)
 	if err != nil {
-		return nil, err
+		return ListResult[ChatMember]{}, err
 	}
-	return chatMembersFromTL(result), nil
+	return ListResult[ChatMember]{Items: chatMembersFromTL(result), Raw: result}, nil
 }

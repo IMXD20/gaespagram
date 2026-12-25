@@ -83,7 +83,19 @@ func main() {
 ```
 
 This talks to the **MTProto API**, not Telegram's HTTP Bot API. Methods are called directly on `client`.
-High-level methods return package-owned Go values such as `User`, `Chat`, `Message`, `MessagePage`, and `MessageResult`, so application code can read familiar fields without decoding TL constructors. For example:
+High-level methods return readable package-owned Go values and keep Telegram's complete response in `Raw`. The convenience fields cover common use; `Raw` preserves media, flags, nested objects, future fields, and the original constructor without loss. Collections use `ListResult[T]`, which has `Items` and the complete response in `Raw`.
+
+```go
+contacts, err := client.GetContacts()
+if err != nil { return err }
+for _, user := range contacts.Items {
+    fmt.Println(user.ID, user.FirstName)
+}
+// Full contacts response, including fields outside User:
+fmt.Printf("Telegram response: %T\n", contacts.Raw)
+```
+
+For example, messages expose common fields directly while retaining each full message constructor and the full page response:
 
 ```go
 me, err := client.GetMe()
@@ -96,6 +108,24 @@ for _, message := range page.Items {
     fmt.Println(message.ID, message.Text)
 }
 ```
+
+Message sending methods return the resulting message data when Telegram includes it in the response. `Message` includes IDs, text, sender and peer IDs, edit time, views, forwards, album grouping, and formatting entities; media messages set `HasMedia`. The `Raw` field keeps the full response, including message media, replies, markup, reactions, and fields that have no convenience field yet.
+
+```go
+sent, err := client.SendMessage(telegram.Username("@example"), "Hello **there**")
+if err != nil { return err }
+if sent.HasMessage {
+    fmt.Printf("message %d from %d: %s\n", sent.Message.ID, sent.Message.FromID, sent.Message.Text)
+    fmt.Printf("full message constructor: %T\n", sent.Message.Raw)
+    for _, entity := range sent.Message.Entities {
+        fmt.Printf("format %s at %d for %d chars\n", entity.Type, entity.Offset, entity.Length)
+    }
+}
+```
+
+Telegram may return only an acknowledgement for some methods, so `HasMessage` is false when the response contains no message object; `sent.Raw` still contains the complete acknowledgement. Methods that send multiple messages return `[]Message`, with each item's original message in `Raw`.
+
+Mutations that do not create a message or a specific resource return `ActionResult`. It reports success, message IDs, and update counts, and exposes the complete response through `Raw` (or `RawUpdates` / `RawAffected` for typed access). Delete responses expose `Pts` and `PtsCount`; `PtsCount` is Telegram's update-state count, not a deleted-message count.
 
 ## Authentication and sessions
 

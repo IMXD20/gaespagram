@@ -9,6 +9,9 @@ type MessageSummary struct {
 	Text     string
 	Outgoing bool
 	Service  bool
+	// Raw is the exact source message constructor for media and other fields
+	// outside this compact summary.
+	Raw any
 }
 
 // SummarizeMessages extracts common message fields while preserving raw TL
@@ -41,39 +44,39 @@ func SummarizeMessages(result schema.TMessagesMessages) []MessageSummary {
 			if message == nil {
 				continue
 			}
-			out = append(out, MessageSummary{ID: message.Id, Date: message.Date, Text: message.Message, Outgoing: message.Out})
+			out = append(out, MessageSummary{ID: message.Id, Date: message.Date, Text: message.Message, Outgoing: message.Out, Raw: item})
 		case *schema.CMessageService:
 			if message == nil {
 				continue
 			}
-			out = append(out, MessageSummary{ID: message.Id, Date: message.Date, Outgoing: message.Out, Service: true})
+			out = append(out, MessageSummary{ID: message.Id, Date: message.Date, Outgoing: message.Out, Service: true, Raw: item})
 		}
 	}
 	return out
 }
 
 // GetHistorySummaries returns plain message IDs, dates, text and direction.
-func (a *Client) GetHistorySummaries(from any, options HistoryOptions) ([]MessageSummary, error) {
+func (a *Client) GetHistorySummaries(from any, options HistoryOptions) (ListResult[MessageSummary], error) {
 	page, err := a.GetHistory(from, options)
 	if err != nil {
-		return nil, err
+		return ListResult[MessageSummary]{}, err
 	}
-	return summarizeItems(page.Items), nil
+	return ListResult[MessageSummary]{Items: summarizeItems(page.Items), Raw: page.Raw}, nil
 }
 
 // SearchMessageSummaries returns a plain view of one message search page.
-func (a *Client) SearchMessageSummaries(from any, query string, limit ...int32) ([]MessageSummary, error) {
+func (a *Client) SearchMessageSummaries(from any, query string, limit ...int32) (ListResult[MessageSummary], error) {
 	page, err := a.SearchMessages(from, query, limit...)
 	if err != nil {
-		return nil, err
+		return ListResult[MessageSummary]{}, err
 	}
-	return summarizeItems(page.Items), nil
+	return ListResult[MessageSummary]{Items: summarizeItems(page.Items), Raw: page.Raw}, nil
 }
 
 func summarizeItems(messages []Message) []MessageSummary {
 	out := make([]MessageSummary, len(messages))
 	for i, message := range messages {
-		out[i] = MessageSummary{ID: message.ID, Date: message.Date, Text: message.Text, Outgoing: message.Outgoing, Service: message.Service}
+		out[i] = MessageSummary{ID: message.ID, Date: message.Date, Text: message.Text, Outgoing: message.Outgoing, Service: message.Service, Raw: message.Raw}
 	}
 	return out
 }

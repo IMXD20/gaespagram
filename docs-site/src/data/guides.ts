@@ -322,7 +322,7 @@ inputFile, err := client.UploadFile(ctx, source, info.Size(), filepath.Base(sour
 if err != nil {
     return err
 }
-_ = inputFile
+fmt.Printf("Uploaded %s (%d bytes; input file %T)\n", inputFile.Name, inputFile.Size, inputFile.Raw)
 
 // Download a file with progress reporting (Total is 0 if size is unknown).
 destination, err := os.Create("./downloaded.bin")

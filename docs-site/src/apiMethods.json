@@ -1,7 +1,7 @@
 [
   {
     "name": "GetChannels",
-    "signature": "func GetChannels(channels ...any) ([]Chat, error)",
+    "signature": "func GetChannels(channels ...any) (ListResult[Chat], error)",
     "description": "retrieves channel targets by username, ID, or input peer.",
     "category": "Core & targets",
     "example": "_, err := client.GetChannels(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
@@ -22,21 +22,21 @@
   },
   {
     "name": "GetChats",
-    "signature": "func GetChats(ids ...int64) ([]Chat, error)",
+    "signature": "func GetChats(ids ...int64) (ListResult[Chat], error)",
     "description": "retrieves basic groups by Bot API numeric IDs.",
     "category": "Core & targets",
     "example": "_, err := client.GetChats(123)\nif err != nil {\n    return err\n}"
   },
   {
     "name": "GetDialogs",
-    "signature": "func GetDialogs(options ...DialogPageOptions) ([]Dialog, error)",
+    "signature": "func GetDialogs(options ...DialogPageOptions) (ListResult[Dialog], error)",
     "description": "returns one page with the common page size when omitted.",
     "category": "Core & targets",
-    "example": "dialogs, err := client.GetDialogs(telegram.DialogPageOptions{Limit: 50})\nif err != nil { return err }\nfmt.Println(len(dialogs))"
+    "example": "dialogs, err := client.GetDialogs(telegram.DialogPageOptions{Limit: 50})\nif err != nil { return err }\nfmt.Println(len(dialogs.Items))"
   },
   {
     "name": "GetFullUser",
-    "signature": "func GetFullUser(ref any) (*User, error)",
+    "signature": "func GetFullUser(ref any) (UserProfile, error)",
     "description": "retrieves full profile information by a simple user target.",
     "category": "Core & targets",
     "example": "_, err := client.GetFullUser(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
@@ -78,7 +78,7 @@
   },
   {
     "name": "GetActiveSessions",
-    "signature": "func GetActiveSessions() ([]Session, error)",
+    "signature": "func GetActiveSessions() (ListResult[Session], error)",
     "description": "returns this account's active authorizations.",
     "category": "Authentication & sessions",
     "example": "_, err := client.GetActiveSessions()\nif err != nil {\n    return err\n}"
@@ -148,7 +148,7 @@
   },
   {
     "name": "EditMessageText",
-    "signature": "func EditMessageText(to any, id int32, text string) (ActionResult, error)",
+    "signature": "func EditMessageText(to any, id int32, text string) (MessageResult, error)",
     "description": "edits a message using a simple target reference.",
     "category": "Messages & history",
     "example": "_, err := client.EditMessageText(telegram.Username(\"@example\"), 42, \"Hello\")\nif err != nil {\n    return err\n}"
@@ -162,7 +162,7 @@
   },
   {
     "name": "ForwardMessages",
-    "signature": "func ForwardMessages(from, to any, ids ...int32) (ActionResult, error)",
+    "signature": "func ForwardMessages(from, to any, ids ...int32) (ListResult[Message], error)",
     "description": "forwards messages between simple target references.",
     "category": "Messages & history",
     "example": "_, err := client.ForwardMessages(telegram.Username(\"@source\"), telegram.Username(\"@destination\"), 42)\nif err != nil { return err }"
@@ -176,7 +176,7 @@
   },
   {
     "name": "GetHistorySummaries",
-    "signature": "func GetHistorySummaries(from any, options HistoryOptions) ([]MessageSummary, error)",
+    "signature": "func GetHistorySummaries(from any, options HistoryOptions) (ListResult[MessageSummary], error)",
     "description": "returns plain message IDs, dates, text and direction.",
     "category": "Messages & history",
     "example": "_, err := client.GetHistorySummaries(telegram.Username(\"@example\"), telegram.HistoryOptions{Limit: 50})\nif err != nil {\n    return err\n}"
@@ -232,21 +232,21 @@
   },
   {
     "name": "ViewMessages",
-    "signature": "func ViewMessages(chat any, increment bool, ids ...int32) ([]MessageView, error)",
+    "signature": "func ViewMessages(chat any, increment bool, ids ...int32) (ListResult[MessageView], error)",
     "description": "retrieves message view counts and can mark the messages viewed.",
     "category": "Messages & history",
     "example": "_, err := client.ViewMessages(telegram.Username(\"@example\"), false, 42)\nif err != nil {\n    return err\n}"
   },
   {
     "name": "SendAudio",
-    "signature": "func SendAudio(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error)",
+    "signature": "func SendAudio(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (MessageResult, error)",
     "description": "sends audio bytes to a target.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendAudio(telegram.Username(\"@example\"), reader, 123, \"voice.ogg\", \"audio/ogg\", \"Caption\", telegram.AudioOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
   },
   {
     "name": "SendDocument",
-    "signature": "func SendDocument(to any, source io.Reader, size int64, name, mimeType, caption string, options ...MessageOptions) (ActionResult, error)",
+    "signature": "func SendDocument(to any, source io.Reader, size int64, name, mimeType, caption string, options ...MessageOptions) (MessageResult, error)",
     "description": "sends a document to a target.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendDocument(telegram.Username(\"@example\"), reader, 123, \"notes.txt\", \"text/plain\", \"Caption\", telegram.MessageOptions{})\nif err != nil { return err }"
@@ -260,14 +260,14 @@
   },
   {
     "name": "SendMediaGroup",
-    "signature": "func SendMediaGroup(to any, items []AlbumItem, options ...MessageOptions) (ActionResult, error)",
+    "signature": "func SendMediaGroup(to any, items []AlbumItem, options ...MessageOptions) (ListResult[Message], error)",
     "description": "sends a media album to a target.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendMediaGroup(telegram.Username(\"@example\"), items, telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
   {
     "name": "SendPhoto",
-    "signature": "func SendPhoto(to any, source io.Reader, size int64, name, caption string, options ...MessageOptions) (ActionResult, error)",
+    "signature": "func SendPhoto(to any, source io.Reader, size int64, name, caption string, options ...MessageOptions) (MessageResult, error)",
     "description": "sends photo bytes to a target. Size and name describe the reader.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendPhoto(telegram.Username(\"@example\"), reader, 123, \"photo.jpg\", \"Caption\", telegram.MessageOptions{})\nif err != nil { return err }"
@@ -281,21 +281,21 @@
   },
   {
     "name": "SendSticker",
-    "signature": "func SendSticker(to any, sticker schema.TInputDocument, options ...MessageOptions) (*ActionResult, error)",
+    "signature": "func SendSticker(to any, sticker schema.TInputDocument, options ...MessageOptions) (MessageResult, error)",
     "description": "sends a sticker document to a target.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendSticker(telegram.Username(\"@example\"), sticker, telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
   },
   {
     "name": "SendVideo",
-    "signature": "func SendVideo(to any, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options ...MessageOptions) (*ActionResult, error)",
+    "signature": "func SendVideo(to any, source io.Reader, size int64, name, mimeType, caption string, video VideoOptions, options ...MessageOptions) (MessageResult, error)",
     "description": "sends video bytes to a target. Bind a context for larger uploads.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendVideo(telegram.Username(\"@example\"), reader, 123, \"clip.mp4\", \"video/mp4\", \"Caption\", telegram.VideoOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
   },
   {
     "name": "SendVoice",
-    "signature": "func SendVoice(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (*ActionResult, error)",
+    "signature": "func SendVoice(to any, source io.Reader, size int64, name, mimeType, caption string, audio AudioOptions, options ...MessageOptions) (MessageResult, error)",
     "description": "sends voice-message bytes to a target.",
     "category": "Media & file transfer",
     "example": "_, err := client.SendVoice(telegram.Username(\"@example\"), reader, 123, \"voice.ogg\", \"audio/ogg\", \"Caption\", telegram.AudioOptions{}, telegram.MessageOptions{})\nif err != nil { return err }"
@@ -323,7 +323,7 @@
   },
   {
     "name": "CreateGroup",
-    "signature": "func CreateGroup(title string, members ...any) ([]User, error)",
+    "signature": "func CreateGroup(title string, members ...any) (GroupCreationResult, error)",
     "description": "creates a basic group from user targets.",
     "category": "Chats & groups",
     "example": "_, err := client.CreateGroup(\"Example\", telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
@@ -421,7 +421,7 @@
   },
   {
     "name": "AddChatMembers",
-    "signature": "func AddChatMembers(chat any, members ...any) ([]ActionResult, error)",
+    "signature": "func AddChatMembers(chat any, members ...any) (AddMembersResult, error)",
     "description": "adds users named by usernames, IDs, or resolved peers.",
     "category": "Membership & moderation",
     "example": "_, err := client.AddChatMembers(telegram.Username(\"@example\"), telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
@@ -442,10 +442,10 @@
   },
   {
     "name": "GetChatMembers",
-    "signature": "func GetChatMembers(from any, offset, limit int32) ([]ChatMember, error)",
+    "signature": "func GetChatMembers(from any, offset, limit int32) (ListResult[ChatMember], error)",
     "description": "returns one page of members without a schema filter requirement.",
     "category": "Membership & moderation",
-    "example": "members, err := client.GetChatMembers(telegram.Username(\"@example\"), 0, 50)\nif err != nil { return err }\nfmt.Println(len(members))"
+    "example": "members, err := client.GetChatMembers(telegram.Username(\"@example\"), 0, 50)\nif err != nil { return err }\nfmt.Println(len(members.Items))"
   },
   {
     "name": "PromoteChatMember",
@@ -540,21 +540,21 @@
   },
   {
     "name": "GetChatPhotos",
-    "signature": "func GetChatPhotos(user any, offset int32, maxID int64, limit int32) ([]Photo, error)",
+    "signature": "func GetChatPhotos(user any, offset int32, maxID int64, limit int32) (ListResult[Photo], error)",
     "description": "returns one page of profile photos for a user target.",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetChatPhotos(telegram.Username(\"@member\"), 0, 123, 50)\nif err != nil {\n    return err\n}"
   },
   {
     "name": "GetCommonChats",
-    "signature": "func GetCommonChats(user any, limit ...int32) ([]Chat, error)",
+    "signature": "func GetCommonChats(user any, limit ...int32) (ListResult[Chat], error)",
     "description": "lists shared groups and channels for a user target.",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetCommonChats(telegram.Username(\"@member\"), 50)\nif err != nil {\n    return err\n}"
   },
   {
     "name": "GetContacts",
-    "signature": "func GetContacts(hash ...int64) ([]User, error)",
+    "signature": "func GetContacts(hash ...int64) (ListResult[User], error)",
     "description": "returns the account's current contact list.",
     "category": "Contacts & profiles",
     "example": "_, err := client.GetContacts(123)\nif err != nil {\n    return err\n}"
@@ -610,7 +610,7 @@
   },
   {
     "name": "SendPoll",
-    "signature": "func SendPoll(to any, question string, choices []string, poll ...PollOptions) (*ActionResult, error)",
+    "signature": "func SendPoll(to any, question string, choices []string, poll ...PollOptions) (MessageResult, error)",
     "description": "sends a poll with the common defaults.",
     "category": "Polls & reactions",
     "example": "_, err := client.SendPoll(telegram.Username(\"@example\"), \"value\", []string{\"one\", \"two\"}, telegram.PollOptions{})\nif err != nil {\n    return err\n}"
@@ -652,7 +652,7 @@
   },
   {
     "name": "SearchMessageSummaries",
-    "signature": "func SearchMessageSummaries(from any, query string, limit ...int32) ([]MessageSummary, error)",
+    "signature": "func SearchMessageSummaries(from any, query string, limit ...int32) (ListResult[MessageSummary], error)",
     "description": "returns a plain view of one message search page.",
     "category": "Search & discussion",
     "example": "_, err := client.SearchMessageSummaries(telegram.Username(\"@example\"), \"hello\", 50)\nif err != nil {\n    return err\n}"
@@ -673,7 +673,7 @@
   },
   {
     "name": "AnswerGuestQuery",
-    "signature": "func AnswerGuestQuery(queryID int64, result schema.TInputBotInlineResult) (string, error)",
+    "signature": "func AnswerGuestQuery(queryID int64, result schema.TInputBotInlineResult) (InlineMessageID, error)",
     "description": "returns one inline result to a guest-chat query.",
     "category": "Inline bots",
     "example": "_, err := client.AnswerGuestQuery(123, result)\nif err != nil {\n    return err\n}"
@@ -715,7 +715,7 @@
   },
   {
     "name": "SendInlineBotResult",
-    "signature": "func SendInlineBotResult(to any, queryID int64, resultID string, options ...MessageOptions) (*ActionResult, error)",
+    "signature": "func SendInlineBotResult(to any, queryID int64, resultID string, options ...MessageOptions) (MessageResult, error)",
     "description": "sends a selected inline result to a target.",
     "category": "Inline bots",
     "example": "_, err := client.SendInlineBotResult(telegram.Username(\"@example\"), 123, \"result-1\", telegram.MessageOptions{})\nif err != nil {\n    return err\n}"
@@ -729,7 +729,7 @@
   },
   {
     "name": "CanPostStory",
-    "signature": "func CanPostStory(to any) (int32, error)",
+    "signature": "func CanPostStory(to any) (StoryQuota, error)",
     "description": "checks whether Telegram allows a story for this target.",
     "category": "Stories",
     "example": "_, err := client.CanPostStory(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
@@ -757,21 +757,21 @@
   },
   {
     "name": "GetChatActiveStories",
-    "signature": "func GetChatActiveStories(from any) ([]Story, error)",
+    "signature": "func GetChatActiveStories(from any) (ListResult[Story], error)",
     "description": "retrieves active stories for a target.",
     "category": "Stories",
     "example": "_, err := client.GetChatActiveStories(telegram.Username(\"@example\"))\nif err != nil {\n    return err\n}"
   },
   {
     "name": "GetChatArchivedStories",
-    "signature": "func GetChatArchivedStories(from any, offsetID, limit int32) ([]Story, error)",
+    "signature": "func GetChatArchivedStories(from any, offsetID, limit int32) (ListResult[Story], error)",
     "description": "retrieves one page of archived stories.",
     "category": "Stories",
     "example": "stories, err := client.GetChatArchivedStories(telegram.Username(\"@example\"), 0, 50)\nif err != nil { return err }\nfmt.Println(len(stories))"
   },
   {
     "name": "GetStories",
-    "signature": "func GetStories(from any, ids ...int32) ([]Story, error)",
+    "signature": "func GetStories(from any, ids ...int32) (ListResult[Story], error)",
     "description": "retrieves specific stories by ID.",
     "category": "Stories",
     "example": "_, err := client.GetStories(telegram.Username(\"@example\"), 42)\nif err != nil {\n    return err\n}"
@@ -785,21 +785,35 @@
   },
   {
     "name": "SendContact",
-    "signature": "func SendContact(to any, phone, firstName, lastName string, options ...MessageOptions) (ActionResult, error)",
+    "signature": "func SendContact(to any, phone, firstName, lastName string, options ...MessageOptions) (MessageResult, error)",
     "description": "sends a contact card to a target.",
     "category": "Other convenience",
     "example": "_, err := client.SendContact(telegram.Username(\"@example\"), \"+15555550123\", \"Ada\", \"Lovelace\", telegram.MessageOptions{})\nif err != nil { return err }"
   },
   {
     "name": "SendDice",
-    "signature": "func SendDice(to any, emoji ...string) (ActionResult, error)",
+    "signature": "func SendDice(to any, emoji ...string) (MessageResult, error)",
     "description": "sends a dice animation, defaulting to the standard dice emoji.",
     "category": "Other convenience",
     "example": "_, err := client.SendDice(telegram.Username(\"@example\"), \"👍\")\nif err != nil {\n    return err\n}"
   },
   {
+    "name": "UploadFile",
+    "signature": "func UploadFile(ctx context.Context, source io.Reader, size int64, name string, callbacks ...TransferProgressCallback) (UploadedFile, error)",
+    "description": "uploads a file with bounded-memory streaming and optional progress updates. Raw retains Telegram's original input-file constructor.",
+    "category": "Files & Media",
+    "example": "uploaded, err := client.UploadFile(ctx, source, info.Size(), filepath.Base(source.Name()), progress)\nif err != nil { return err }\nfmt.Println(uploaded.Name, uploaded.Size)"
+  },
+  {
+    "name": "DownloadFile",
+    "signature": "func DownloadFile(ctx context.Context, destination io.Writer, location schema.TInputFileLocation, callbacks ...TransferProgressCallback) (int64, error)",
+    "description": "streams a Telegram file to the provided writer and returns the number of bytes written.",
+    "category": "Files & Media",
+    "example": "written, err := client.DownloadFile(ctx, destination, location, progress)\nif err != nil { return err }\nfmt.Println(written)"
+  },
+  {
     "name": "SendLocation",
-    "signature": "func SendLocation(to any, latitude, longitude float64, options ...MessageOptions) (ActionResult, error)",
+    "signature": "func SendLocation(to any, latitude, longitude float64, options ...MessageOptions) (MessageResult, error)",
     "description": "sends a point to a target.",
     "category": "Other convenience",
     "example": "_, err := client.SendLocation(telegram.Username(\"@example\"), 37.7749, -122.4194, telegram.MessageOptions{})\nif err != nil { return err }"

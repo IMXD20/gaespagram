@@ -30,7 +30,7 @@ func (c *Client) setProfilePhoto(ctx context.Context, source io.Reader, size int
 	if source == nil || size < 0 {
 		return nil, errors.New("telegram: photo source and valid size are required")
 	}
-	file, err := c.UploadFile(ctx, source, size, name)
+	file, err := c.uploadFile(ctx, source, size, name)
 	if err != nil {
 		return nil, err
 	}

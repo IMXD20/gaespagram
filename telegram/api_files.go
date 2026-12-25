@@ -7,8 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/IMXD20/gaespagram/schema"
 )
 
 // SendPhotoFile uploads a local file as a photo without requiring the caller
@@ -19,34 +17,30 @@ func (c *Client) SendPhotoFile(to any, path, caption string, options ...MessageO
 		return MessageResult{}, err
 	}
 	defer cancel()
-	updates, err := c.SendPhotoFileContext(ctx, to, path, caption, options...)
-	if err != nil {
-		return MessageResult{}, err
-	}
-	return messageResultFromUpdates(updates), nil
+	return c.SendPhotoFileContext(ctx, to, path, caption, options...)
 }
 
 // SendPhotoFileContext sends a local photo with caller-controlled cancellation.
-func (c *Client) SendPhotoFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendPhotoFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (MessageResult, error) {
 	peer, err := c.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	if !info.Mode().IsRegular() {
-		return nil, errors.New("telegram: photo path must be a regular file")
+		return MessageResult{}, errors.New("telegram: photo path must be a regular file")
 	}
 	low, err := messageOptions(options)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	return c.SendPhotoContext(ctx, peer, file, info.Size(), filepath.Base(path), caption, low)
 }
@@ -58,30 +52,26 @@ func (c *Client) SendDocumentFile(to any, path, caption string, options ...Messa
 		return MessageResult{}, err
 	}
 	defer cancel()
-	updates, err := c.SendDocumentFileContext(ctx, to, path, caption, options...)
-	if err != nil {
-		return MessageResult{}, err
-	}
-	return messageResultFromUpdates(updates), nil
+	return c.SendDocumentFileContext(ctx, to, path, caption, options...)
 }
 
 // SendDocumentFileContext sends a local document with caller-controlled cancellation.
-func (c *Client) SendDocumentFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (schema.TUpdates, error) {
+func (c *Client) SendDocumentFileContext(ctx context.Context, to any, path, caption string, options ...MessageOptions) (MessageResult, error) {
 	peer, err := c.resolvePeerContext(ctx, unwrapTarget(to))
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	if !info.Mode().IsRegular() {
-		return nil, errors.New("telegram: document path must be a regular file")
+		return MessageResult{}, errors.New("telegram: document path must be a regular file")
 	}
 	mimeType := mime.TypeByExtension(strings.ToLower(filepath.Ext(path)))
 	if mimeType == "" {
@@ -89,7 +79,7 @@ func (c *Client) SendDocumentFileContext(ctx context.Context, to any, path, capt
 	}
 	low, err := messageOptions(options)
 	if err != nil {
-		return nil, err
+		return MessageResult{}, err
 	}
 	return c.SendDocumentContext(ctx, peer, file, info.Size(), filepath.Base(path), mimeType, caption, low)
 }
